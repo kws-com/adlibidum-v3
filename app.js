@@ -6,6 +6,66 @@
   const smoothstep = (t) => t * t * (3 - 2 * t);
 
   /* ========================================================================
+     POMOCNÍK: AUTO-DOJEZD ČÁSTKOVÝCH ANIMACÍ PO PŘEKROČENÍ MEZE
+     Započne ji scroll, ale jakmile překročí práh, dojede sama na 100 %
+     (při návratu zpět nahoru pod spodní práh se plynule vrátí na 0 %).
+     ======================================================================== */
+  function createAutoLatch(durationMs, onTick) {
+    let current = 0;
+    let target = 0;
+    let rafId = null;
+    let lastTime = 0;
+
+    function step(now) {
+      const dt = Math.min(48, now - lastTime);
+      lastTime = now;
+      const delta = dt / durationMs;
+
+      if (target > current) {
+        current = Math.min(1, current + delta);
+      } else if (target < current) {
+        current = Math.max(0, current - delta);
+      }
+
+      onTick(current);
+
+      if (Math.abs(target - current) > 0.001) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        current = target;
+        onTick(current);
+        rafId = null;
+      }
+    }
+
+    return {
+      setTarget(next) {
+        const clamped = next ? 1 : 0;
+        if (clamped === target) return;
+        target = clamped;
+        if (!rafId) {
+          lastTime = performance.now();
+          rafId = window.requestAnimationFrame(step);
+        }
+      },
+      resetImmediate(val = 0) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        current = target = val;
+        onTick(current);
+      },
+      get value() {
+        return current;
+      },
+      get latched() {
+        return target === 1;
+      },
+    };
+  }
+
+  /* ========================================================================
      1. OPENING STAGE: HERO -> EXPERIENCE (2x accent + text nad tím -> 0) -> IMAGINE
      ======================================================================== */
   const openingStage = document.getElementById('openingStage');
@@ -169,21 +229,23 @@
   }
 
   /* ========================================================================
-     2. JEDNOTNÝ EDITORIAL DECK (Reviews + About)
+     2. JEDNOTNÝ EDITORIAL DECK
+        - Reviews: při circle opacity < 30 % už vykukuje 1. řádek nad spodkem stránky
+        - About: bez zbytečné mezery po Reviews; credits přijedou zespoda, pak texty
      ======================================================================== */
   const aboutCredits = document.getElementById('aboutCredits');
   const decks = [...document.querySelectorAll('[data-editorial-deck]')].map((section) => {
     const items = [...section.querySelectorAll('[data-deck-item]')];
     const isReviews = section.classList.contains('section-reviews');
     const isAbout = section.classList.contains('section-about');
-    const stepVh = isReviews ? 82 : 95;
+    const stepVh = isReviews ? 68 : 88;
     const spreadVh = isReviews ? 58 : 72;
 
-    section.style.height = `${items.length * stepVh + (isReviews ? 60 : 95)}svh`;
+    section.style.height = `${items.length * stepVh + (isReviews ? 26 : 80)}svh`;
     return { section, items, spreadVh, isReviews, isAbout };
   });
 
-  function updateEditorialDecks() {
+  function updateEditorialDecks(insideCircleOpacity) {
     const isMobile = window.innerWidth <= 960;
 
     decks.forEach(({ section, items, spreadVh, isReviews, isAbout }) => {
@@ -198,16 +260,23 @@
       const rawP = clamp01(-rect.top / scrollable);
 
       if (isReviews) {
-        const floatIdx = lerp(-0.55, count, rawP);
+        // Jakmile kruh INSIDE klesne pod 30 % opacity, 1. řádek už vykukuje nad spodkem
+        const floatIdx = lerp(-0.32, count - 0.42, rawP);
+        const revealGate = insideCircleOpacity !== null && insideCircleOpacity > 0.30 && rawP <= 0.001 ? 0 : 1;
+
         items.forEach((item, i) => {
           const d = i - floatIdx;
           const yVh = d * spreadVh;
 
           let opacity;
           if (d >= 0) {
-            opacity = smoothstep(clamp01(1 - d * 0.95));
+            opacity = smoothstep(clamp01(1 - d * 0.85));
           } else {
             opacity = smoothstep(clamp01(1 + d / 0.42));
+          }
+
+          if (i === 0 && rawP <= 0.001) {
+            opacity *= revealGate;
           }
 
           item.style.transform = `translate3d(0, calc(-50% + ${yVh.toFixed(2)}vh), 0)`;
@@ -218,14 +287,16 @@
       }
 
       if (isAbout) {
-        const creditsIn = smoothstep(clamp01(rawP / 0.22));
+        // Credits vyjedou zespoda hned po odchodu poslední recenze (bez prázdné mezery)
+        const creditsIn = smoothstep(clamp01(rawP / 0.18));
         if (aboutCredits) {
-          const creditsY = lerp(48, 0, creditsIn);
+          const creditsY = lerp(42, 0, creditsIn);
           aboutCredits.style.transform = `translate3d(0, ${creditsY.toFixed(2)}vh, 0)`;
-          aboutCredits.style.opacity = smoothstep(clamp01(rawP / 0.12)).toFixed(3);
+          aboutCredits.style.opacity = smoothstep(clamp01(rawP / 0.09)).toFixed(3);
         }
 
-        const textP = clamp01((rawP - 0.22) / 0.78);
+        // Po dojezdu credits zespoda vyjede "Tvoříme vlastní i zakázkovou..." a pak zbytek
+        const textP = clamp01((rawP - 0.18) / 0.82);
         const floatIdx = lerp(-0.85, count - 1, textP);
 
         items.forEach((item, i) => {
@@ -239,19 +310,19 @@
             opacity = smoothstep(clamp01(1 + d / 0.5));
           }
 
-          if (rawP <= 0.20) opacity = 0;
+          if (rawP <= 0.16) opacity = 0;
 
           item.style.transform = `translate3d(0, calc(-50% + ${yVh.toFixed(2)}vh), 0)`;
           item.style.opacity = opacity.toFixed(3);
-          item.style.pointerEvents = Math.abs(d) < 0.35 && rawP > 0.24 ? 'auto' : 'none';
+          item.style.pointerEvents = Math.abs(d) < 0.35 && rawP > 0.20 ? 'auto' : 'none';
         });
       }
     });
   }
 
   /* ========================================================================
-     3. INSIDE STAGE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM)
-        Bez motion bluru, bez krokového zasekávání, svižný 2× zrychlený průjezd.
+     3. INSIDE STAGE — LINEÁRNÍ STŘEDNÍ KRUH + AUTO-DOJEZD ZOOMU A OUTRA
+        Při zvětšování kruhu se plynule prolíná krabice i texty pod ní.
      ======================================================================== */
   const insideSection = document.getElementById('inside');
   const insideCircleBg = document.getElementById('insideCircleBg');
@@ -265,18 +336,30 @@
   const insideParagraphs = [...document.querySelectorAll('[data-inside-paragraph]')];
 
   const TOTAL_INSIDE = insideImgs.length;
-  // Krátké a svižné pásmo pro kruh (0.00 -> 0.13) = cca 2× rychlejší pohyb na 1 zub kolečka
-  const PHASE_LEFT_END = 0.055;  // 0.000–0.055: zprava přes obrazovku až po dotyk levé hrany
-  const PHASE_CENTER_END = 0.09; // 0.055–0.090: z levé hrany do středu
-  const INTRO_END = 0.13;        // 0.090–0.130: zoom ze středu na fullscreen
+  const PHASE_LEFT_END = 0.055;  // 0.000–0.055: lineární výjezd zprava po dotyk levé hrany
+  const PHASE_CENTER_END = 0.09; // 0.055–0.090: lineární přesun na střed
+  const INTRO_END = 0.13;        // 0.090–0.130: zoom ze středu (po překročení 20 % dojede sám na 100 %)
   const SHOWCASE_END = 0.40;
   const TRANSITION_END = 0.49;
-  const DETAIL_END = 0.79;
-  const OUTRO_START = 0.88;
+  const DETAIL_END = 0.80;
+  const OUTRO_START = 0.88;      // 0.880–0.960: smrštění (po překročení 20 % dojede samo na 100 %)
 
   let activeInsideStep = 0;
   let tabsInteractive = false;
   let circleClickable = false;
+  let lastInsideP = 0;
+  let lastInsideCircleOpacity = 0;
+  let lastOpeningP = 0;
+
+  // Auto-dojezd pro zoom kruhu INSIDE a prolnutí krabice + textů
+  const insideZoomLatch = createAutoLatch(380, () => {
+    renderFrame();
+  });
+
+  // Auto-dojezd pro smrštění kruhu při odchodu z INSIDE
+  const insideOutroLatch = createAutoLatch(360, () => {
+    renderFrame();
+  });
 
   function setInsideStep(index) {
     const safe = Math.max(0, Math.min(TOTAL_INSIDE - 1, index));
@@ -293,9 +376,11 @@
     const targetProgress = INTRO_END + ((tabIndex + 0.5) / TOTAL_INSIDE) * (SHOWCASE_END - INTRO_END);
     const targetY = sectionTop + targetProgress * scrollable;
 
+    insideZoomLatch.resetImmediate(1);
+    insideOutroLatch.resetImmediate(0);
     setInsideStep(tabIndex);
     window.scrollTo({ top: targetY, behavior: 'instant' });
-    onScroll();
+    renderFrame();
   }
 
   insideCircleBg?.addEventListener('click', () => {
@@ -305,18 +390,38 @@
   });
 
   function updateInsideShowcase() {
-    if (!insideSection || TOTAL_INSIDE === 0) return false;
+    if (!insideSection || TOTAL_INSIDE === 0) return { isDark: false, circleOpacity: 0 };
     const rect = insideSection.getBoundingClientRect();
     const scrollable = insideSection.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return false;
+    if (scrollable <= 0) return { isDark: false, circleOpacity: 0 };
 
     const p = clamp01(-rect.top / scrollable);
+    lastInsideP = p;
     const isMobile = window.innerWidth <= 960;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const circleSize = insideCircleBg?.offsetWidth || 260;
     const radius = circleSize / 2;
     const fullScale = (Math.hypot(vw, vh) / circleSize) * 1.12;
+
+    // Auto-latch prahy (jakmile scroll překročí 20 % zoomu nebo outra, animace dojede sama na 100 %)
+    const rawZoomT = clamp01((p - PHASE_CENTER_END) / (INTRO_END - PHASE_CENTER_END));
+    if (p >= PHASE_CENTER_END && rawZoomT >= 0.20) {
+      insideZoomLatch.setTarget(1);
+    } else if (p < PHASE_CENTER_END - 0.004) {
+      insideZoomLatch.setTarget(0);
+    }
+
+    const rawOutroT = clamp01((p - OUTRO_START) / 0.08);
+    if (p >= OUTRO_START && rawOutroT >= 0.20) {
+      insideOutroLatch.setTarget(1);
+    } else if (p < OUTRO_START - 0.008) {
+      insideOutroLatch.setTarget(0);
+    }
+
+    // Efektivní progres zoomu a outra (kombinace manuálního startu a auto-dojezdu)
+    const zoomProgress = Math.max(rawZoomT, smoothstep(insideZoomLatch.value));
+    const outroProgress = Math.max(rawOutroT, smoothstep(insideOutroLatch.value));
 
     let circleX = 0;
     let circleScale = fullScale;
@@ -325,44 +430,36 @@
     circleClickable = false;
 
     if (p <= 0.001) {
-      // Čeká skrytý vpravo mimo obrazovku
       circleX = vw / 2 + radius + 20;
       circleScale = 1;
       circleOpacity = 0;
     } else if (p < PHASE_LEFT_END) {
-      // 1. Lineární výjezd zprava až se levá hrana kruhu dotkne levého okraje obrazovky
+      // 1. Lineární výjezd zprava až se levá hrana kruhu dotkne levého okraje
       const t = clamp01(p / PHASE_LEFT_END);
       circleX = lerp(vw / 2 + radius, -vw / 2 + radius, t);
       circleScale = 1;
       circleOpacity = 1;
       circleClickable = true;
-    } else if (p < PHASE_CENTER_END) {
+    } else if (p < PHASE_CENTER_END && insideZoomLatch.value < 0.01) {
       // 2. Lineární přesun z levého okraje přesně na střed
       const t = clamp01((p - PHASE_LEFT_END) / (PHASE_CENTER_END - PHASE_LEFT_END));
       circleX = lerp(-vw / 2 + radius, 0, t);
       circleScale = 1;
       circleOpacity = 1;
       circleClickable = true;
-    } else if (p < INTRO_END) {
-      // 3. Lineární zoom ze středu přes celou obrazovku
-      const t = clamp01((p - PHASE_CENTER_END) / (INTRO_END - PHASE_CENTER_END));
+    } else if (p < OUTRO_START && insideOutroLatch.value < 0.01) {
+      // 3. Zoom ze středu na fullscreen (lineární start -> auto-dojezd na 100 %)
       circleX = 0;
-      circleScale = lerp(1, fullScale, t);
+      circleScale = lerp(1, fullScale, zoomProgress);
       circleOpacity = 1;
-      circleClickable = t < 0.5;
-      isDarkTheme = t > 0.55;
-    } else if (p < OUTRO_START) {
-      circleX = 0;
-      circleScale = fullScale;
-      circleOpacity = 1;
-      isDarkTheme = true;
+      circleClickable = zoomProgress < 0.35;
+      isDarkTheme = zoomProgress > 0.45;
     } else {
-      // Lineární smrštění kruhu při odchodu do Reviews
-      const outT = clamp01((p - OUTRO_START) / 0.08);
+      // 4. Outro smrštění kruhu (auto-dojezd na 100 %, při < 30 % opacity vykukují Reviews)
       circleX = 0;
-      circleScale = lerp(fullScale, 0.15, outT);
-      circleOpacity = 1 - clamp01((outT - 0.45) / 0.55);
-      isDarkTheme = outT < 0.35;
+      circleScale = lerp(fullScale, 0.14, outroProgress);
+      circleOpacity = 1 - clamp01((outroProgress - 0.35) / 0.65);
+      isDarkTheme = outroProgress < 0.35;
     }
 
     if (insideCircleBg) {
@@ -371,10 +468,8 @@
       insideCircleBg.classList.toggle('is-interactive', circleClickable);
     }
 
-    // Jakmile zoom skončí (p >= INTRO_END), box a texty pod ním jsou ROVNOU ve 100 % opacity i scale
-    const showShowcaseNow = p >= INTRO_END && p < TRANSITION_END;
-    const contentVisible = showShowcaseNow ? 1 : 0;
-    const outroT = smoothstep(clamp01((p - OUTRO_START) / 0.08));
+    // Prolnutí krabice a textů pod ní PŘÍMO BĚHEM ZVĚTŠOVÁNÍ KRUHU (0.25 -> 1.0 zoomu)
+    const showcaseFadeIn = smoothstep(clamp01((zoomProgress - 0.25) / 0.75));
 
     // 1. Aktivní tab (čistý střih bez bounce)
     const showcaseP = clamp01((p - INTRO_END) / (SHOWCASE_END - INTRO_END));
@@ -383,8 +478,8 @@
     // 2. Přechod do detailu
     const transT = smoothstep(clamp01((p - SHOWCASE_END) / (TRANSITION_END - SHOWCASE_END)));
     const shiftX = isMobile ? 0 : lerp(0, -24, transT);
-    const stageScale = lerp(1.0, 0.82, transT);
-    const stageOpacity = contentVisible * (1 - smoothstep(clamp01((transT - 0.25) / 0.75)));
+    const stageScale = lerp(0.95, 1.0, showcaseFadeIn) * lerp(1.0, 0.82, transT);
+    const stageOpacity = showcaseFadeIn * (1 - smoothstep(clamp01((transT - 0.25) / 0.75)));
 
     if (insideShowcaseStage) {
       insideShowcaseStage.style.transform = `translate3d(${shiftX.toFixed(2)}vw, 0, 0) scale(${stageScale.toFixed(4)})`;
@@ -392,20 +487,20 @@
     }
 
     if (insideTabsNav) {
-      const tabsOpacity = contentVisible * (1 - smoothstep(clamp01(transT / 0.45)));
+      const tabsOpacity = showcaseFadeIn * (1 - smoothstep(clamp01(transT / 0.45)));
       insideTabsNav.style.opacity = tabsOpacity.toFixed(3);
       tabsInteractive = tabsOpacity > 0.5;
       insideShowcaseWrap.style.pointerEvents = tabsInteractive ? 'auto' : 'none';
     }
 
-    // 3. Odstavce + cenovka vpravo + zoom krabice
+    // 3. Odstavce + cenovka vpravo + zoom krabice + scale/fade-out spolu s outrem
     const detailP = clamp01((p - TRANSITION_END) / (DETAIL_END - TRANSITION_END));
 
     if (insideDetailWrap && insideClosedBox) {
       const detailIn = smoothstep(clamp01((transT - 0.15) / 0.75));
-      const detailOut = 1 - smoothstep(clamp01(outroT / 0.6));
+      const detailOut = 1 - smoothstep(clamp01(outroProgress / 0.55));
       const detailOpacity = detailIn * detailOut;
-      const outScale = lerp(1, 1.18, outroT);
+      const outScale = lerp(1, 1.18, outroProgress);
       const boxZoom = lerp(0.90, 1.0, detailP);
 
       insideDetailWrap.style.opacity = detailOpacity.toFixed(3);
@@ -433,7 +528,8 @@
       item.style.pointerEvents = Math.abs(d) < 0.35 ? 'auto' : 'none';
     });
 
-    return isDarkTheme;
+    lastInsideCircleOpacity = p >= OUTRO_START ? circleOpacity : 1;
+    return { isDark: isDarkTheme, circleOpacity: lastInsideCircleOpacity };
   }
 
   function handleInsideTabActivate(tab) {
@@ -450,7 +546,10 @@
   });
 
   /* ========================================================================
-     4. CELOSTRÁNKOVÝ TMAVÝ FOOTER — PLYNULÝ HERO-STYLE BOX -> 100 % -> 1 KROK ZOOM
+     4. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX
+        Scroll 1: plynulý fade-in tmavého boxu s bílým logem + 100 % rámečkem
+        Scroll 2 (zoom): jakmile se logo/zoom pohne přes 20 % práh,
+        v jednom automatickém kroku zabere celou obrazovku + fade-in footeru
      ======================================================================== */
   const footerStage = document.getElementById('footerStage');
   const footerMorphBox = document.getElementById('footerMorphBox');
@@ -458,6 +557,10 @@
   const footerMorphLogo = document.getElementById('footerMorphLogo');
   const siteFooter = document.getElementById('siteFooter');
   let isFooterVisibleGlobal = false;
+
+  const footerZoomLatch = createAutoLatch(520, () => {
+    renderFrame();
+  });
 
   function updateFooterStage() {
     if (!footerStage || !footerMorphBox || !siteFooter) return false;
@@ -472,34 +575,45 @@
 
     const p = clamp01(-rect.top / scrollable);
 
-    // 0.00–0.38: plynulé objevení + scale na 100 % (s bílým logem a šedým rámečkem)
-    // 0.38–0.50: krátké podržení na 100 %
-    // 0.50–0.82: plynulý zoom na fullscreen v jednom kroku + fade-in footeru
-    const appearT = smoothstep(clamp01(p / 0.38));
-    const zoomT = smoothstep(clamp01((p - 0.50) / 0.32));
-    const contentT = smoothstep(clamp01((p - 0.66) / 0.24));
+    // Scroll 1 (0.00 -> 0.36): čistý fade-in tmavého boxu (0 -> 100 % opacity, jemný scale 0.92 -> 1.0)
+    // Používáme i mírný nástup ještě před přilepením, aby se box neobjevil skokově
+    const enterP = clamp01((window.innerHeight * 0.35 - rect.top) / (window.innerHeight * 0.35));
+    const fadeInT = smoothstep(clamp01(Math.max(enterP * 0.35, p / 0.36)));
+
+    // Scroll 2 (od p = 0.42): začne zoom; jakmile překročí 20 % práh (logo dropne > 20 %),
+    // auto-latch dojede v jednom plynulém kroku na 100 % fullscreen + full opacity footer
+    const rawZoomT = clamp01((p - 0.42) / 0.38);
+    if (rawZoomT >= 0.20) {
+      footerZoomLatch.setTarget(1);
+    } else if (p < 0.38) {
+      footerZoomLatch.setTarget(0);
+    }
+
+    const zoomT = Math.max(rawZoomT, smoothstep(footerZoomLatch.value));
 
     const boxW = footerMorphBox.offsetWidth || 1288;
     const boxH = footerMorphBox.offsetHeight || 760;
     const fullScale = Math.max(window.innerWidth / boxW, window.innerHeight / boxH) * 1.06;
 
-    const scale = lerp(0.84, 1.0, appearT) * (1 - zoomT) + fullScale * zoomT;
+    const baseScale = lerp(0.92, 1.0, fadeInT);
+    const scale = lerp(baseScale, fullScale, zoomT);
     const radius = lerp(24, 0, zoomT);
-    const boxOpacity = rect.top < window.innerHeight * 0.9 ? Math.max(appearT, p > 0 ? 1 : 0) : 0;
 
-    footerMorphBox.style.opacity = boxOpacity.toFixed(3);
+    footerMorphBox.style.opacity = fadeInT.toFixed(3);
     footerMorphBox.style.transform = `scale(${scale.toFixed(4)})`;
     footerMorphBox.style.borderRadius = `${radius.toFixed(1)}px`;
 
-    const decoOpacity = 1 - smoothstep(clamp01((p - 0.50) / 0.18));
+    // Logo i 100 % bílý rámeček se během zoomu plynule vytratí, zatímco naskočí footer
+    const decoOpacity = 1 - smoothstep(clamp01(zoomT / 0.55));
     if (footerMorphLogo) footerMorphLogo.style.opacity = decoOpacity.toFixed(3);
     if (footerMorphFrame) footerMorphFrame.style.opacity = decoOpacity.toFixed(3);
 
-    siteFooter.style.opacity = contentT.toFixed(3);
-    siteFooter.classList.toggle('is-interactive', contentT > 0.5);
+    const footerOpacity = smoothstep(clamp01((zoomT - 0.35) / 0.65));
+    siteFooter.style.opacity = footerOpacity.toFixed(3);
+    siteFooter.classList.toggle('is-interactive', footerOpacity > 0.5);
 
-    isFooterVisibleGlobal = contentT > 0.4;
-    return zoomT > 0.55;
+    isFooterVisibleGlobal = footerOpacity > 0.4;
+    return zoomT > 0.45;
   }
 
   /* ========================================================================
@@ -513,7 +627,6 @@
     if (wipeRunning || !clockWipeOverlay) return;
     wipeRunning = true;
 
-    // 1. Připravíme obraz A pro Clock Wipe (otisk footeru pokud jsme ve footeru, jinak tmavá noir clona)
     clockWipeOverlay.innerHTML = '';
     if (isFooterVisibleGlobal && siteFooter) {
       const clone = siteFooter.cloneNode(true);
@@ -526,12 +639,14 @@
     clockWipeOverlay.style.maskImage = 'conic-gradient(transparent 0deg, #000 0deg)';
     clockWipeOverlay.classList.add('is-active');
 
-    // 2. Za oponou okamžitě přeskočíme na Hero a zrestartujeme všechny stavy
+    // Okamžitý skok na Hero a kompletní reset všech animací/latchů
     window.scrollTo({ top: 0, behavior: 'instant' });
+    insideZoomLatch.resetImmediate(0);
+    insideOutroLatch.resetImmediate(0);
+    footerZoomLatch.resetImmediate(0);
     setInsideStep(0);
-    onScroll();
+    renderFrame();
 
-    // 3. Star Wars Clock Wipe po směru hodinových ručiček (0deg -> 360deg)
     const duration = 680;
     const start = performance.now();
 
@@ -621,25 +736,29 @@
   });
 
   /* ========================================================================
-     7. SCROLL LOOP
+     7. HLAVNÍ RENDER & SCROLL LOOP
      ======================================================================== */
+  function renderFrame() {
+    lastOpeningP = updateOpeningStage();
+    const insideState = updateInsideShowcase();
+    const isFooterDark = updateFooterStage();
+    updateHeader(lastOpeningP, insideState.isDark || isFooterDark);
+    updateEditorialDecks(insideState.circleOpacity);
+  }
+
   let ticking = false;
   function onScroll() {
     if (ticking) return;
     ticking = true;
     window.requestAnimationFrame(() => {
-      const openingP = updateOpeningStage();
-      const isInsideDark = updateInsideShowcase();
-      const isFooterDark = updateFooterStage();
-      updateHeader(openingP, isInsideDark || isFooterDark);
-      updateEditorialDecks();
+      renderFrame();
       ticking = false;
     });
   }
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  onScroll();
+  renderFrame();
 
   /* ========================================================================
      8. LAZY-LOAD ASMR, FAQ, NEWSLETTER, OBJEDNÁVKOVÝ MODAL, ROTUJÍCÍ EYEBROW

@@ -304,7 +304,7 @@
       </div>
     </section>
 
-    <!-- 4 & 5. INSIDE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM) -> SHOWCASE -> DETAIL -> OUTRO -->
+    <!-- 4 & 5. INSIDE — LINEÁRNÍ KRUH + AUTO-DOJEZD ZOOMU S PROLNUTÍM KRABICE -> DETAIL -> AUTO-OUTRO -->
     <section
       class="section-inside-stage"
       id="inside"
@@ -312,7 +312,7 @@
       data-headline-alt="INSIDE"
     >
       <div class="inside-stage__sticky">
-        <!-- Střední tmavě modrý kruh (plynulý scroll, klikací před zoomem) -->
+        <!-- Střední tmavě modrý kruh (lineární průjezd, auto-dojezd zoomu i outra) -->
         <button
           type="button"
           class="inside-circle-bg"
@@ -320,7 +320,7 @@
           aria-label="Zobrazit obsah krabice"
         ></button>
 
-        <!-- Vrstva A: Showcase s 4 stavy (rovnou 100 % opacity & scale, čistý střih, klik i hover) -->
+        <!-- Vrstva A: Showcase s 4 stavy (prolnutí spolu se zoomem kruhu, čistý střih, klik i hover) -->
         <div class="inside-showcase__wrap" id="insideShowcaseWrap">
           <div class="inside-showcase__stage" id="insideShowcaseStage">
             <img src="./assets/inside-1.png" alt="Scénář pro ni a pro něj" class="inside-showcase__img is-active" data-inside-img="0" loading="lazy" decoding="async" />
@@ -394,7 +394,7 @@
       </div>
     </section>
 
-    <!-- 6. REVIEWS (horní cíp vidět hned jak kruh INSIDE zmizí, poslední řádek vyjede až na vrch) -->
+    <!-- 6. REVIEWS (objevují se nad spodkem stránky, jakmile kruh INSIDE spadne pod 30 % opacity) -->
     <section
       class="section-deck section-reviews"
       id="reviews"
@@ -483,7 +483,7 @@
       </div>
     </section>
 
-    <!-- 7. ABOUT — CREDITS PŘIJEDOU ZESPODA, ZASTAVÍ SE, A PAK VYJEDE "TVOŘÍME VLASTNÍ..." A ZBYTEK -->
+    <!-- 7. ABOUT — BEZ HLAVNÍ MEZERY PO REVIEWS, CREDITS PŘIJEDOU ZESPODA -> TEXTY VEDLE -->
     <section
       class="section-deck section-split-deck section-about"
       id="about"
@@ -634,7 +634,7 @@
     </section>
   </main>
 
-  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX (šedé okraje, zakulacené rohy, stín, bílé logo -> plynulý scale na 100 % -> 1 krok zoom na fullscreen) -->
+  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX (fade-in -> zoom -> auto-dojezd na fullscreen + fade-in footeru v 1 kroku) -->
   <section class="footer-stage" id="footerStage">
     <div class="footer-stage__sticky">
       <div class="footer-morph-box" id="footerMorphBox" aria-hidden="true">

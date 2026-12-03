@@ -654,7 +654,7 @@ textarea {
 }
 
 /* ==========================================================================
-   4 & 5. INSIDE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM)
+   4 & 5. INSIDE — LINEÁRNÍ STŘEDNÍ KRUH + AUTO-DOJEZD ZOOMU S PROLNUTÍM
    ========================================================================== */
 .section-inside-stage {
   position: relative;
@@ -675,7 +675,7 @@ textarea {
   background: transparent;
 }
 
-/* Střední tmavě modrý kruh (plynulý bez motion bluru) */
+/* Střední tmavě modrý kruh (lineární průjezd, plynulý auto-dojezd) */
 .inside-circle-bg {
   position: absolute;
   left: 50%;
@@ -924,12 +924,12 @@ textarea {
 }
 
 /* ==========================================================================
-   6. REVIEWS (horní cíp recenzí vykukuje hned jak kruh INSIDE zmizí na 0)
+   6. REVIEWS (objevují se nad spodkem stránky při opacity kruhu < 30 %)
    ========================================================================== */
 .section-reviews {
   position: relative;
   z-index: 10;
-  margin-top: -58svh;
+  margin-top: -92svh;
   background: transparent;
 }
 
@@ -994,13 +994,17 @@ textarea {
 }
 
 /* ==========================================================================
-   7. ABOUT — ZKRÁCENÁ MEZERA PO REVIEWS (-58svh), CREDITS -> TEXTY ZESPODA
+   7. ABOUT — TĚSNÉ NAPOJENÍ PO REVIEWS (-96svh), CREDITS -> TEXTY ZESPODA
    ========================================================================== */
 .section-about {
   position: relative;
   z-index: 20;
-  background: var(--bg);
-  margin-top: -58svh;
+  background: transparent;
+  margin-top: -96svh;
+}
+
+.section-about .deck-sticky {
+  background: transparent;
 }
 
 .about-credits {
@@ -1083,7 +1087,7 @@ textarea {
 .section-faq {
   position: relative;
   z-index: 25;
-  padding: clamp(110px, 15vh, 190px) clamp(20px, 5vw, 80px) clamp(180px, 28vh, 300px);
+  padding: clamp(110px, 15vh, 190px) clamp(20px, 5vw, 80px) clamp(140px, 20vh, 220px);
   background: var(--bg);
 }
 
@@ -1158,14 +1162,15 @@ textarea {
 }
 
 /* ==========================================================================
-   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX
-   Stejné proporce jako Hero box, zakulacené rohy, drop shadow, šedé okraje
-   uvnitř, bílé logo na středu. Plynulý scale na 100 % -> pak 1 krok zoom na fullscreen.
+   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX + AUTO-DOJEZD NA FULLSCREEN
+   Scroll 1: fade-in boxu (s bílým logem a 100 % bílým rámečkem)
+   Scroll 2: jakmile zoom překročí mez (logo/zoom > 20 %), automaticky dojede
+             na 100 % fullscreen a v jednom kroku fade-in footeru
    ========================================================================== */
 .footer-stage {
   position: relative;
   z-index: 30;
-  height: 230svh;
+  height: 220svh;
   background: var(--bg);
 }
 
@@ -1193,11 +1198,12 @@ textarea {
   justify-content: center;
   z-index: 1;
   opacity: 0;
-  transform: scale(0.84);
+  transform: scale(0.92);
   pointer-events: none;
   will-change: transform, opacity, border-radius;
 }
 
+/* Dekorativní okraje uvnitř (100 % opacity, bílé) */
 .footer-morph-box__frame {
   position: absolute;
   inset: 14px;
