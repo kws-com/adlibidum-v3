@@ -141,16 +141,7 @@
   </script>
 </head>
 <body>
-  <!-- SVG filtr pro směrový motion blur u James Bond kolečka -->
-  <svg class="svg-filters" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="bondMotionBlur" x="-120%" y="-120%" width="340%" height="340%">
-        <feGaussianBlur id="bondBlurNode" in="SourceGraphic" stdDeviation="0 0" />
-      </filter>
-    </defs>
-  </svg>
-
-  <!-- Star Wars Clock Wipe overlay (po směru hodinových ručiček: Footer -> Hero) -->
+  <!-- Star Wars Clock Wipe overlay (po směru hodinových ručiček -> Hero) -->
   <div class="clock-wipe-overlay" id="clockWipeOverlay" aria-hidden="true"></div>
 
   <!-- STICKY HEADER -->
@@ -185,6 +176,9 @@
       </button>
       <button type="button" class="header-nav__item" data-nav-target="faq" aria-label="F.A.Q.">
         <span class="header-nav__mask" style="--mask-url: url('./assets/headline-faq.svg'); --mask-ratio: 2.70;"></span>
+      </button>
+      <button type="button" class="header-nav__item header-nav__item--top" data-back-to-top aria-label="Zpět nahoru">
+        <span class="header-nav__mask header-nav__mask--arrow" style="--mask-url: url('./assets/arrow.svg'); --mask-ratio: 1;"></span>
       </button>
     </nav>
 
@@ -310,7 +304,7 @@
       </div>
     </section>
 
-    <!-- 4 & 5. INSIDE — JAMES BOND CIRCLE INTRO (1 ZUB = 1 SKOK) -> DARK BLUE SHOWCASE -> DETAIL -> CIRCLE OUTRO -->
+    <!-- 4 & 5. INSIDE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM) -> SHOWCASE -> DETAIL -> OUTRO -->
     <section
       class="section-inside-stage"
       id="inside"
@@ -318,7 +312,7 @@
       data-headline-alt="INSIDE"
     >
       <div class="inside-stage__sticky">
-        <!-- Bond-style tmavě modrý kruh (interaktivní na hover/klik před rozbalením) -->
+        <!-- Střední tmavě modrý kruh (plynulý scroll, klikací před zoomem) -->
         <button
           type="button"
           class="inside-circle-bg"
@@ -640,10 +634,19 @@
     </section>
   </main>
 
-  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — REVERSE BOX ANIMACE (Scroll 1: tmavý box + bílé logo, Scroll 2: +33 %, Scroll 3: fullscreen + fade-in) -->
+  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX (šedé okraje, zakulacené rohy, stín, bílé logo -> plynulý scale na 100 % -> 1 krok zoom na fullscreen) -->
   <section class="footer-stage" id="footerStage">
     <div class="footer-stage__sticky">
       <div class="footer-morph-box" id="footerMorphBox" aria-hidden="true">
+        <img
+          src="./assets/box-frame.svg"
+          alt=""
+          aria-hidden="true"
+          class="footer-morph-box__frame"
+          id="footerMorphFrame"
+          loading="lazy"
+          decoding="async"
+        />
         <span class="footer-morph-box__logo" id="footerMorphLogo" style="--logo-url: url('./assets/adlibidum-logo.svg');"></span>
       </div>
 
@@ -695,7 +698,7 @@
 
           <div class="footer-bottom">
             <span>© AdLibidum</span>
-            <button type="button" class="footer-top-link" id="backToTopBtn">Zpět nahoru ↑</button>
+            <button type="button" class="footer-top-link" data-back-to-top>Zpět nahoru ↑</button>
           </div>
 
           <div class="footer-legal">

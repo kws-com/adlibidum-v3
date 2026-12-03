@@ -57,13 +57,6 @@ body {
   background: var(--bg);
 }
 
-.svg-filters {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
 /* Star Wars Clock Wipe overlay (po směru hodinových ručiček) */
 .clock-wipe-overlay {
   position: fixed;
@@ -294,7 +287,7 @@ textarea {
   pointer-events: auto;
 }
 
-/* Po najetí myši na menu se ukážou všechny položky se 100 % opacity */
+/* Po najetí myši na menu se ukážou všechny položky (včetně šipky nahoru) se 100 % opacity */
 .site-header:hover .header-nav__item,
 .header-nav:focus-within .header-nav__item {
   opacity: 1;
@@ -315,6 +308,10 @@ textarea {
   -webkit-mask-position: center;
   mask-position: center;
   transition: background-color 0.2s ease;
+}
+
+.header-nav__mask--arrow {
+  height: clamp(20px, 1.9vw, 32px);
 }
 
 .site-header.is-dark .header-nav__mask {
@@ -375,6 +372,7 @@ textarea {
   inset: 0;
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 74%, #f7f7f9 100%);
   box-shadow: var(--shadow-box);
+  border-radius: 20px;
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -656,13 +654,12 @@ textarea {
 }
 
 /* ==========================================================================
-   4 & 5. INSIDE — DARK BLUE BOND CIRCLE INTRO -> SHOWCASE -> DETAIL -> OUTRO
-   Zkrácená pauza mezi IMAGINE a INSIDE (-48svh)
+   4 & 5. INSIDE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM)
    ========================================================================== */
 .section-inside-stage {
   position: relative;
   z-index: 2;
-  height: 580svh;
+  height: 540svh;
   margin-top: -48svh;
   background: transparent;
 }
@@ -678,15 +675,15 @@ textarea {
   background: transparent;
 }
 
-/* Tmavě modrý kruh (James Bond intro & outro, interaktivní na hover/klik) */
+/* Střední tmavě modrý kruh (plynulý bez motion bluru) */
 .inside-circle-bg {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 160px;
-  height: 160px;
-  margin-left: -80px;
-  margin-top: -80px;
+  width: clamp(200px, 22vw, 320px);
+  height: clamp(200px, 22vw, 320px);
+  margin-left: calc(clamp(200px, 22vw, 320px) / -2);
+  margin-top: calc(clamp(200px, 22vw, 320px) / -2);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1161,15 +1158,14 @@ textarea {
 }
 
 /* ==========================================================================
-   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — REVERSE BOX ANIMACE (3 kroky)
-   Scroll 1: tmavěmodrý box + bílé logo AdLibidum
-   Scroll 2: zvětší se o 33 %
-   Scroll 3: fullscreen + fade-in footeru
+   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX
+   Stejné proporce jako Hero box, zakulacené rohy, drop shadow, šedé okraje
+   uvnitř, bílé logo na středu. Plynulý scale na 100 % -> pak 1 krok zoom na fullscreen.
    ========================================================================== */
 .footer-stage {
   position: relative;
   z-index: 30;
-  height: 260svh;
+  height: 230svh;
   background: var(--bg);
 }
 
@@ -1181,29 +1177,46 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: clamp(16px, 3vw, 48px);
   background: var(--bg);
 }
 
 .footer-morph-box {
   position: absolute;
-  width: min(1040px, 82vw);
-  height: min(64svh, 660px);
+  width: min(1288px, calc(100% - clamp(32px, 6vw, 96px)));
+  height: min(76svh, 820px);
   background: var(--fg);
-  box-shadow: 0 32px 96px rgba(7, 4, 42, 0.25);
+  border-radius: 24px;
+  box-shadow: 0 32px 96px rgba(7, 4, 42, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
   opacity: 0;
-  transform: scale(0.92);
-  transition: transform 0.55s var(--ease-apple), opacity 0.4s ease;
+  transform: scale(0.84);
   pointer-events: none;
-  will-change: transform, opacity;
+  will-change: transform, opacity, border-radius;
+}
+
+/* Šedé dekorativní okraje uvnitř (stejná geometrie jako v Hero) */
+.footer-morph-box__frame {
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
+  object-fit: fill;
+  filter: brightness(0) invert(1);
+  opacity: 0.24;
+  pointer-events: none;
+  user-select: none;
+  will-change: opacity;
 }
 
 .footer-morph-box__logo {
+  position: relative;
+  z-index: 2;
   display: block;
-  width: min(440px, 68%);
+  width: min(490px, 68%);
   aspect-ratio: 255 / 42;
   background-color: var(--bg);
   -webkit-mask-image: var(--logo-url);
@@ -1214,7 +1227,7 @@ textarea {
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  transition: opacity 0.35s ease;
+  will-change: opacity;
 }
 
 .site-footer {
@@ -1229,12 +1242,10 @@ textarea {
   padding: calc(var(--header-h) + 24px) clamp(24px, 6vw, 96px) clamp(32px, 5vh, 56px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.45s var(--ease-apple);
   will-change: opacity;
 }
 
-.site-footer.is-visible {
-  opacity: 1;
+.site-footer.is-interactive {
   pointer-events: auto;
 }
 
@@ -1792,6 +1803,7 @@ textarea {
   .footer-stage__sticky {
     position: relative;
     height: auto;
+    padding: 0;
     background: var(--fg);
   }
 

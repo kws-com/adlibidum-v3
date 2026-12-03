@@ -62,7 +62,6 @@
 
     const p = clamp01(-rect.top / scrollable);
 
-    // 3-fázový morph bílého obdélníku (Vášeň 100 % mezi 0.86 a 0.93, pak rychlý exit)
     const grow1 = smoothstep(clamp01((p - 0.06) / 0.09));
     const grow2 = smoothstep(clamp01((p - 0.55) / 0.05));
     const exitT = smoothstep(clamp01((p - 0.93) / 0.07));
@@ -102,8 +101,6 @@
       });
     });
 
-    // Při zvětšování "To už je jen na vás..." (0.48 -> 0.55):
-    // text nad tím nejprve skočí na nejvíc průhledný šedý (0.10) a dalším scrollem mizí úplně na 0
     const accentGrowT = smoothstep(clamp01((p - 0.48) / 0.07));
     const aboveDropToGray = smoothstep(clamp01((p - 0.48) / 0.018));
     const aboveFadeToZero = smoothstep(clamp01((p - 0.50) / 0.045));
@@ -150,7 +147,7 @@
       imagineLayer.style.clipPath = `inset(${top.toFixed(1)}px ${right.toFixed(1)}px ${bottom.toFixed(1)}px ${left.toFixed(1)}px)`;
     }
 
-    const imagineP = clamp01((p - 0.61) / 0.25); // 0.61 -> 0.86: Scény -> Předehra -> Vášeň (100 %)
+    const imagineP = clamp01((p - 0.61) / 0.25);
     const floatIdx = imagineP * (imagineItems.length - 1);
 
     imagineItems.forEach((item, i) => {
@@ -172,9 +169,7 @@
   }
 
   /* ========================================================================
-     2. JEDNOTNÝ EDITORIAL DECK
-        - Reviews: horní cíp vidět hned po zmizení kruhu INSIDE, poslední řádek vyjede až na vrch
-        - About: dojedou credits a PAK zespoda vyjede "Tvoříme vlastní i zakázkovou..." a zbytek
+     2. JEDNOTNÝ EDITORIAL DECK (Reviews + About)
      ======================================================================== */
   const aboutCredits = document.getElementById('aboutCredits');
   const decks = [...document.querySelectorAll('[data-editorial-deck]')].map((section) => {
@@ -203,7 +198,6 @@
       const rawP = clamp01(-rect.top / scrollable);
 
       if (isReviews) {
-        // Při rawP = 0 už vykukuje horní cíp 1. řádku recenzí; při rawP = 1 je i poslední řádek pryč
         const floatIdx = lerp(-0.55, count, rawP);
         items.forEach((item, i) => {
           const d = i - floatIdx;
@@ -224,7 +218,6 @@
       }
 
       if (isAbout) {
-        // 0.00 -> 0.22: credits přijedou zespoda a zastaví se na definované pozici
         const creditsIn = smoothstep(clamp01(rawP / 0.22));
         if (aboutCredits) {
           const creditsY = lerp(48, 0, creditsIn);
@@ -232,7 +225,6 @@
           aboutCredits.style.opacity = smoothstep(clamp01(rawP / 0.12)).toFixed(3);
         }
 
-        // 0.22 -> 1.00: teprve teď zespoda vyjede "Tvoříme vlastní i zakázkovou..." a pak zbytek
         const textP = clamp01((rawP - 0.22) / 0.78);
         const floatIdx = lerp(-0.85, count - 1, textP);
 
@@ -258,12 +250,11 @@
   }
 
   /* ========================================================================
-     3. INSIDE STAGE — JAMES BOND KOLEČKO (1 ZUB = 1 SKOK + MOTION BLUR)
-        Box a texty pod ním se ukáží rovnou ve 100 % opacity i scale.
+     3. INSIDE STAGE — PLYNULÝ STŘEDNÍ KRUH (ZPRAVA -> LEVÝ OKRAJ -> STŘED -> ZOOM)
+        Bez motion bluru, bez krokového zasekávání, svižný 2× zrychlený průjezd.
      ======================================================================== */
   const insideSection = document.getElementById('inside');
   const insideCircleBg = document.getElementById('insideCircleBg');
-  const bondBlurNode = document.getElementById('bondBlurNode');
   const insideShowcaseWrap = document.getElementById('insideShowcaseWrap');
   const insideShowcaseStage = document.getElementById('insideShowcaseStage');
   const insideTabsNav = document.getElementById('insideTabs');
@@ -274,124 +265,18 @@
   const insideParagraphs = [...document.querySelectorAll('[data-inside-paragraph]')];
 
   const TOTAL_INSIDE = insideImgs.length;
-  const STEP_ANCHORS = [0.00, 0.035, 0.075, 0.115, 0.165];
-  const INTRO_END = 0.16;
-  const SHOWCASE_END = 0.42;
-  const TRANSITION_END = 0.50;
-  const DETAIL_END = 0.80;
+  // Krátké a svižné pásmo pro kruh (0.00 -> 0.13) = cca 2× rychlejší pohyb na 1 zub kolečka
+  const PHASE_LEFT_END = 0.055;  // 0.000–0.055: zprava přes obrazovku až po dotyk levé hrany
+  const PHASE_CENTER_END = 0.09; // 0.055–0.090: z levé hrany do středu
+  const INTRO_END = 0.13;        // 0.090–0.130: zoom ze středu na fullscreen
+  const SHOWCASE_END = 0.40;
+  const TRANSITION_END = 0.49;
+  const DETAIL_END = 0.79;
   const OUTRO_START = 0.88;
 
   let activeInsideStep = 0;
-  let currentBondStep = 0;
   let tabsInteractive = false;
-
-  const circleSpring = {
-    x: -900, y: -150, s: 1, o: 0,
-    vx: 0, vy: 0, vs: 0,
-    tx: -900, ty: -150, ts: 1, to: 0,
-    running: false,
-  };
-
-  function getFullCircleScale() {
-    return (Math.hypot(window.innerWidth, window.innerHeight) / 160) * 1.15;
-  }
-
-  function getBondTargetForStep(step) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    if (step <= 0) return { x: -vw * 0.65, y: -vh * 0.18, s: 1.0, o: 0 };
-    if (step === 1) return { x: vw * 0.34, y: -vh * 0.04, s: 1.0, o: 1 };
-    if (step === 2) return { x: -vw * 0.32, y: -vh * 0.16, s: 1.33, o: 1 };
-    if (step === 3) return { x: 0, y: 0, s: 1.77, o: 1 };
-    return { x: 0, y: 0, s: getFullCircleScale(), o: 1 };
-  }
-
-  function resetCircleSpringImmediate() {
-    const t = getBondTargetForStep(0);
-    circleSpring.x = circleSpring.tx = t.x;
-    circleSpring.y = circleSpring.ty = t.y;
-    circleSpring.s = circleSpring.ts = t.s;
-    circleSpring.o = circleSpring.to = 0;
-    circleSpring.vx = circleSpring.vy = circleSpring.vs = 0;
-    circleSpring.running = false;
-    currentBondStep = 0;
-    if (bondBlurNode) bondBlurNode.setAttribute('stdDeviation', '0 0');
-    if (insideCircleBg) {
-      insideCircleBg.style.filter = 'none';
-      insideCircleBg.style.opacity = '0';
-      insideCircleBg.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0) scale(1)`;
-      insideCircleBg.classList.remove('is-interactive');
-    }
-  }
-
-  function startCircleSpring() {
-    if (circleSpring.running || !insideCircleBg) return;
-    circleSpring.running = true;
-    let lastTime = performance.now();
-
-    function tick(now) {
-      const dt = Math.min(0.032, (now - lastTime) / 1000);
-      lastTime = now;
-
-      const stiffness = 290;
-      const damping = 26;
-
-      const ax = (circleSpring.tx - circleSpring.x) * stiffness - circleSpring.vx * damping;
-      const ay = (circleSpring.ty - circleSpring.y) * stiffness - circleSpring.vy * damping;
-      const as = (circleSpring.ts - circleSpring.s) * stiffness - circleSpring.vs * damping;
-
-      circleSpring.vx += ax * dt;
-      circleSpring.vy += ay * dt;
-      circleSpring.vs += as * dt;
-
-      circleSpring.x += circleSpring.vx * dt;
-      circleSpring.y += circleSpring.vy * dt;
-      circleSpring.s += circleSpring.vs * dt;
-      circleSpring.o = lerp(circleSpring.o, circleSpring.to, Math.min(1, dt * 18));
-
-      const speedX = Math.abs(circleSpring.vx);
-      const speedY = Math.abs(circleSpring.vy);
-      if (bondBlurNode && currentBondStep < 4 && (speedX > 40 || speedY > 40)) {
-        const bx = Math.min(26, speedX * 0.0085);
-        const by = Math.min(18, speedY * 0.0085);
-        bondBlurNode.setAttribute('stdDeviation', `${bx.toFixed(2)} ${by.toFixed(2)}`);
-        insideCircleBg.style.filter = 'url(#bondMotionBlur)';
-      } else {
-        if (bondBlurNode) bondBlurNode.setAttribute('stdDeviation', '0 0');
-        insideCircleBg.style.filter = 'none';
-      }
-
-      insideCircleBg.style.transform = `translate3d(${circleSpring.x.toFixed(1)}px, ${circleSpring.y.toFixed(1)}px, 0) scale(${Math.max(0, circleSpring.s).toFixed(4)})`;
-      insideCircleBg.style.opacity = circleSpring.o.toFixed(3);
-
-      const settled =
-        Math.abs(circleSpring.tx - circleSpring.x) < 0.6 &&
-        Math.abs(circleSpring.ty - circleSpring.y) < 0.6 &&
-        Math.abs(circleSpring.ts - circleSpring.s) < 0.004 &&
-        Math.abs(circleSpring.vx) < 2 &&
-        Math.abs(circleSpring.vy) < 2 &&
-        Math.abs(circleSpring.vs) < 0.02 &&
-        Math.abs(circleSpring.to - circleSpring.o) < 0.01;
-
-      if (settled) {
-        circleSpring.x = circleSpring.tx;
-        circleSpring.y = circleSpring.ty;
-        circleSpring.s = circleSpring.ts;
-        circleSpring.o = circleSpring.to;
-        circleSpring.vx = 0;
-        circleSpring.vy = 0;
-        circleSpring.vs = 0;
-        insideCircleBg.style.filter = 'none';
-        insideCircleBg.style.transform = `translate3d(${circleSpring.x.toFixed(1)}px, ${circleSpring.y.toFixed(1)}px, 0) scale(${Math.max(0, circleSpring.s).toFixed(4)})`;
-        insideCircleBg.style.opacity = circleSpring.o.toFixed(3);
-        circleSpring.running = false;
-      } else {
-        window.requestAnimationFrame(tick);
-      }
-    }
-
-    window.requestAnimationFrame(tick);
-  }
+  let circleClickable = false;
 
   function setInsideStep(index) {
     const safe = Math.max(0, Math.min(TOTAL_INSIDE - 1, index));
@@ -408,49 +293,16 @@
     const targetProgress = INTRO_END + ((tabIndex + 0.5) / TOTAL_INSIDE) * (SHOWCASE_END - INTRO_END);
     const targetY = sectionTop + targetProgress * scrollable;
 
-    currentBondStep = 4;
     setInsideStep(tabIndex);
     window.scrollTo({ top: targetY, behavior: 'instant' });
     onScroll();
   }
 
   insideCircleBg?.addEventListener('click', () => {
-    if (currentBondStep >= 1 && currentBondStep <= 3) {
+    if (circleClickable) {
       jumpToInsideShowcase(0);
     }
   });
-
-  // 1 zub scrollu na myši = 1 skok Bond kolečka
-  let wheelLockUntil = 0;
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (window.innerWidth <= 960 || !insideSection || Math.abs(e.deltaY) < 4) return;
-      const rect = insideSection.getBoundingClientRect();
-      const scrollable = insideSection.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return;
-
-      const p = -rect.top / scrollable;
-      const inIntroZone = rect.top <= 4 && p >= -0.005 && p < INTRO_END;
-      const dir = e.deltaY > 0 ? 1 : -1;
-
-      if (inIntroZone && ((dir > 0 && currentBondStep < 4) || (dir < 0 && currentBondStep > 0))) {
-        e.preventDefault();
-        const now = performance.now();
-        if (now < wheelLockUntil) return;
-        wheelLockUntil = now + 260;
-
-        const nextStep = Math.max(0, Math.min(4, currentBondStep + dir));
-        currentBondStep = nextStep;
-
-        const sectionTop = insideSection.getBoundingClientRect().top + window.scrollY;
-        const targetY = sectionTop + STEP_ANCHORS[nextStep] * scrollable;
-        window.scrollTo({ top: targetY, behavior: 'instant' });
-        onScroll();
-      }
-    },
-    { passive: false }
-  );
 
   function updateInsideShowcase() {
     if (!insideSection || TOTAL_INSIDE === 0) return false;
@@ -460,53 +312,67 @@
 
     const p = clamp01(-rect.top / scrollable);
     const isMobile = window.innerWidth <= 960;
-    const fullScale = getFullCircleScale();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const circleSize = insideCircleBg?.offsetWidth || 260;
+    const radius = circleSize / 2;
+    const fullScale = (Math.hypot(vw, vh) / circleSize) * 1.12;
 
+    let circleX = 0;
+    let circleScale = fullScale;
+    let circleOpacity = 0;
     let isDarkTheme = false;
+    circleClickable = false;
 
-    if (p < INTRO_END) {
-      let step = 0;
-      if (p > 0.005 && p < 0.055) step = 1;
-      else if (p >= 0.055 && p < 0.095) step = 2;
-      else if (p >= 0.095 && p < 0.140) step = 3;
-      else if (p >= 0.140) step = 4;
-
-      currentBondStep = step;
-      const target = getBondTargetForStep(step);
-      circleSpring.tx = target.x;
-      circleSpring.ty = target.y;
-      circleSpring.ts = target.s;
-      circleSpring.to = target.o;
-      startCircleSpring();
-
-      insideCircleBg?.classList.toggle('is-interactive', step >= 1 && step <= 3);
-      isDarkTheme = step === 4;
+    if (p <= 0.001) {
+      // Čeká skrytý vpravo mimo obrazovku
+      circleX = vw / 2 + radius + 20;
+      circleScale = 1;
+      circleOpacity = 0;
+    } else if (p < PHASE_LEFT_END) {
+      // 1. Plynulý výjezd zprava až se levá hrana kruhu dotkne levého okraje obrazovky
+      const t = smoothstep(p / PHASE_LEFT_END);
+      circleX = lerp(vw / 2 + radius, -vw / 2 + radius, t);
+      circleScale = 1;
+      circleOpacity = 1;
+      circleClickable = true;
+    } else if (p < PHASE_CENTER_END) {
+      // 2. Plynulý přesun z levého okraje přesně na střed
+      const t = smoothstep((p - PHASE_LEFT_END) / (PHASE_CENTER_END - PHASE_LEFT_END));
+      circleX = lerp(-vw / 2 + radius, 0, t);
+      circleScale = 1;
+      circleOpacity = 1;
+      circleClickable = true;
+    } else if (p < INTRO_END) {
+      // 3. Plynulý zoom ze středu přes celou obrazovku
+      const t = smoothstep((p - PHASE_CENTER_END) / (INTRO_END - PHASE_CENTER_END));
+      circleX = 0;
+      circleScale = lerp(1, fullScale, t);
+      circleOpacity = 1;
+      circleClickable = t < 0.5;
+      isDarkTheme = t > 0.55;
     } else if (p < OUTRO_START) {
-      currentBondStep = 4;
-      circleSpring.tx = 0;
-      circleSpring.ty = 0;
-      circleSpring.ts = fullScale;
-      circleSpring.to = 1;
-      startCircleSpring();
-
-      insideCircleBg?.classList.remove('is-interactive');
+      circleX = 0;
+      circleScale = fullScale;
+      circleOpacity = 1;
       isDarkTheme = true;
     } else {
-      // Rychlé smrštění zpět na malý kruh a zmizení (0.88 -> 0.96)
-      currentBondStep = 5;
+      // Rychlé smrštění kruhu při odchodu do Reviews
       const outT = smoothstep(clamp01((p - OUTRO_START) / 0.08));
-      circleSpring.tx = 0;
-      circleSpring.ty = 0;
-      circleSpring.ts = lerp(fullScale, 0.22, outT);
-      circleSpring.to = 1 - smoothstep(clamp01((outT - 0.45) / 0.55));
-      startCircleSpring();
-
-      insideCircleBg?.classList.remove('is-interactive');
+      circleX = 0;
+      circleScale = lerp(fullScale, 0.15, outT);
+      circleOpacity = 1 - smoothstep(clamp01((outT - 0.45) / 0.55));
       isDarkTheme = outT < 0.35;
     }
 
-    // Jakmile je Bond krok 4 (fullscreen), box a texty jsou ROVNOU na 100 % opacity a scale 1.0
-    const showShowcaseNow = currentBondStep >= 4 && p < TRANSITION_END;
+    if (insideCircleBg) {
+      insideCircleBg.style.transform = `translate3d(${circleX.toFixed(1)}px, 0, 0) scale(${circleScale.toFixed(4)})`;
+      insideCircleBg.style.opacity = circleOpacity.toFixed(3);
+      insideCircleBg.classList.toggle('is-interactive', circleClickable);
+    }
+
+    // Jakmile zoom skončí (p >= INTRO_END), box a texty pod ním jsou ROVNOU ve 100 % opacity i scale
+    const showShowcaseNow = p >= INTRO_END && p < TRANSITION_END;
     const contentVisible = showShowcaseNow ? 1 : 0;
     const outroT = smoothstep(clamp01((p - OUTRO_START) / 0.08));
 
@@ -584,116 +450,72 @@
   });
 
   /* ========================================================================
-     4. CELOSTRÁNKOVÝ TMAVÝ FOOTER — REVERSE BOX ANIMACE (3 KROKY)
-        Scroll 1: tmavý box + bílé logo AdLibidum
-        Scroll 2: box se zvětší o 33 %
-        Scroll 3: box na full screen + fade-in footeru
+     4. CELOSTRÁNKOVÝ TMAVÝ FOOTER — PLYNULÝ HERO-STYLE BOX -> 100 % -> 1 KROK ZOOM
      ======================================================================== */
   const footerStage = document.getElementById('footerStage');
   const footerMorphBox = document.getElementById('footerMorphBox');
+  const footerMorphFrame = document.getElementById('footerMorphFrame');
   const footerMorphLogo = document.getElementById('footerMorphLogo');
   const siteFooter = document.getElementById('siteFooter');
-
-  const FOOTER_ANCHORS = [0.00, 0.25, 0.58, 0.95];
-  let currentFooterStep = 0;
-
-  function applyFooterStep(step) {
-    currentFooterStep = step;
-    if (!footerMorphBox || !footerMorphLogo || !siteFooter) return;
-
-    if (step === 0) {
-      footerMorphBox.style.opacity = '0';
-      footerMorphBox.style.transform = 'scale(0.92)';
-      footerMorphLogo.style.opacity = '1';
-      siteFooter.classList.remove('is-visible');
-    } else if (step === 1) {
-      footerMorphBox.style.opacity = '1';
-      footerMorphBox.style.transform = 'scale(1)';
-      footerMorphLogo.style.opacity = '1';
-      siteFooter.classList.remove('is-visible');
-    } else if (step === 2) {
-      footerMorphBox.style.opacity = '1';
-      footerMorphBox.style.transform = 'scale(1.33)';
-      footerMorphLogo.style.opacity = '1';
-      siteFooter.classList.remove('is-visible');
-    } else {
-      // Krok 3: full screen + fade-in footeru
-      const boxW = footerMorphBox.offsetWidth || 1040;
-      const boxH = footerMorphBox.offsetHeight || 660;
-      const fullScale = Math.max(window.innerWidth / boxW, window.innerHeight / boxH) * 1.08;
-      footerMorphBox.style.opacity = '1';
-      footerMorphBox.style.transform = `scale(${fullScale.toFixed(3)})`;
-      footerMorphLogo.style.opacity = '0';
-      siteFooter.classList.add('is-visible');
-    }
-  }
+  let isFooterVisibleGlobal = false;
 
   function updateFooterStage() {
     if (!footerStage || !footerMorphBox || !siteFooter) return false;
-    if (window.innerWidth <= 960) return false;
+    if (window.innerWidth <= 960) {
+      isFooterVisibleGlobal = true;
+      return false;
+    }
 
     const rect = footerStage.getBoundingClientRect();
     const scrollable = footerStage.offsetHeight - window.innerHeight;
     if (scrollable <= 0) return false;
 
-    if (rect.top > window.innerHeight * 0.45) {
-      applyFooterStep(0);
-      return false;
-    }
-
     const p = clamp01(-rect.top / scrollable);
-    let step = 1;
-    if (p >= 0.42 && p < 0.76) step = 2;
-    else if (p >= 0.76) step = 3;
 
-    applyFooterStep(step);
-    return step === 3;
+    // 0.00–0.38: plynulé objevení + scale na 100 % (s bílým logem a šedým rámečkem)
+    // 0.38–0.50: krátké podržení na 100 %
+    // 0.50–0.82: plynulý zoom na fullscreen v jednom kroku + fade-in footeru
+    const appearT = smoothstep(clamp01(p / 0.38));
+    const zoomT = smoothstep(clamp01((p - 0.50) / 0.32));
+    const contentT = smoothstep(clamp01((p - 0.66) / 0.24));
+
+    const boxW = footerMorphBox.offsetWidth || 1288;
+    const boxH = footerMorphBox.offsetHeight || 760;
+    const fullScale = Math.max(window.innerWidth / boxW, window.innerHeight / boxH) * 1.06;
+
+    const scale = lerp(0.84, 1.0, appearT) * (1 - zoomT) + fullScale * zoomT;
+    const radius = lerp(24, 0, zoomT);
+    const boxOpacity = rect.top < window.innerHeight * 0.9 ? Math.max(appearT, p > 0 ? 1 : 0) : 0;
+
+    footerMorphBox.style.opacity = boxOpacity.toFixed(3);
+    footerMorphBox.style.transform = `scale(${scale.toFixed(4)})`;
+    footerMorphBox.style.borderRadius = `${radius.toFixed(1)}px`;
+
+    const decoOpacity = 1 - smoothstep(clamp01((p - 0.50) / 0.18));
+    if (footerMorphLogo) footerMorphLogo.style.opacity = decoOpacity.toFixed(3);
+    if (footerMorphFrame) footerMorphFrame.style.opacity = (0.24 * decoOpacity).toFixed(3);
+
+    siteFooter.style.opacity = contentT.toFixed(3);
+    siteFooter.classList.toggle('is-interactive', contentT > 0.5);
+
+    isFooterVisibleGlobal = contentT > 0.4;
+    return zoomT > 0.55;
   }
 
-  // 1 zub kolečkem = 1 krok footer boxu (1 -> 2 -> 3)
-  let footerWheelLock = 0;
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (window.innerWidth <= 960 || !footerStage || Math.abs(e.deltaY) < 4) return;
-      const rect = footerStage.getBoundingClientRect();
-      const scrollable = footerStage.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return;
-
-      const p = -rect.top / scrollable;
-      const inFooterZone = rect.top <= 12 && p >= -0.02 && p <= 1.02;
-      const dir = e.deltaY > 0 ? 1 : -1;
-
-      if (inFooterZone && ((dir > 0 && currentFooterStep < 3) || (dir < 0 && currentFooterStep > 1))) {
-        e.preventDefault();
-        const now = performance.now();
-        if (now < footerWheelLock) return;
-        footerWheelLock = now + 320;
-
-        const nextStep = Math.max(1, Math.min(3, currentFooterStep + dir));
-        applyFooterStep(nextStep);
-        const top = footerStage.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + FOOTER_ANCHORS[nextStep] * scrollable, behavior: 'instant' });
-        onScroll();
-      }
-    },
-    { passive: false }
-  );
-
   /* ========================================================================
-     5. STAR WARS CLOCK WIPE ("Zpět nahoru ↑" -> okamžitý reset + wipe na Hero)
+     5. STAR WARS CLOCK WIPE (šipka v menu i "Zpět nahoru ↑" ve footeru)
      ======================================================================== */
-  const backToTopBtn = document.getElementById('backToTopBtn');
+  const backToTopBtns = [...document.querySelectorAll('[data-back-to-top]')];
   const clockWipeOverlay = document.getElementById('clockWipeOverlay');
   let wipeRunning = false;
 
-  backToTopBtn?.addEventListener('click', () => {
+  function triggerClockWipeToTop() {
     if (wipeRunning || !clockWipeOverlay) return;
     wipeRunning = true;
 
-    // 1. Vytvoříme vizuální otisk footeru (obraz A) na plnou obrazovku
+    // 1. Připravíme obraz A pro Clock Wipe (otisk footeru pokud jsme ve footeru, jinak tmavá noir clona)
     clockWipeOverlay.innerHTML = '';
-    if (siteFooter) {
+    if (isFooterVisibleGlobal && siteFooter) {
       const clone = siteFooter.cloneNode(true);
       clone.removeAttribute('id');
       clone.style.opacity = '1';
@@ -706,9 +528,7 @@
 
     // 2. Za oponou okamžitě přeskočíme na Hero a zrestartujeme všechny stavy
     window.scrollTo({ top: 0, behavior: 'instant' });
-    resetCircleSpringImmediate();
     setInsideStep(0);
-    applyFooterStep(0);
     onScroll();
 
     // 3. Star Wars Clock Wipe po směru hodinových ručiček (0deg -> 360deg)
@@ -733,13 +553,15 @@
     }
 
     window.requestAnimationFrame(stepWipe);
-  });
+  }
+
+  backToTopBtns.forEach((btn) => btn.addEventListener('click', triggerClockWipeToTop));
 
   /* ========================================================================
-     6. STICKY HEADER & 6-SVG NAVIGACE
+     6. STICKY HEADER & 6-SVG NAVIGACE + ŠIPKA NAHORU
      ======================================================================== */
   const header = document.getElementById('siteHeader');
-  const navItems = [...document.querySelectorAll('.header-nav__item')];
+  const navItems = [...document.querySelectorAll('.header-nav__item[data-nav-target]')];
   const navTargets = [...document.querySelectorAll('[data-nav-target]')];
 
   function setActiveNav(id) {
