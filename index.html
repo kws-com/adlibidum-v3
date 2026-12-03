@@ -227,21 +227,21 @@
                   <div class="hero-badges">
                     <div class="hero-badge">
                       <div class="hero-badge__top">
-                        <img src="./assets/players.svg" alt="" aria-hidden="true" decoding="async" />
+                        <span class="hero-badge__icon" style="--icon-url: url('./assets/players.svg');" aria-hidden="true"></span>
                         <span>2</span>
                       </div>
                       <span class="hero-badge__label">Hraní rolí</span>
                     </div>
                     <div class="hero-badge">
                       <div class="hero-badge__top">
-                        <img src="./assets/time.svg" alt="" aria-hidden="true" decoding="async" />
+                        <span class="hero-badge__icon" style="--icon-url: url('./assets/time.svg');" aria-hidden="true"></span>
                         <span>3 h</span>
                       </div>
                       <span class="hero-badge__label">Procházení příběhem</span>
                     </div>
                     <div class="hero-badge">
                       <div class="hero-badge__top">
-                        <img src="./assets/heart.svg" alt="" aria-hidden="true" decoding="async" />
+                        <span class="hero-badge__icon" style="--icon-url: url('./assets/heart.svg');" aria-hidden="true"></span>
                         <span>18+</span>
                       </div>
                       <span class="hero-badge__label">Tělesná interakce</span>
@@ -266,11 +266,11 @@
             <span class="exp-chunk" data-chunk="0">Staňte se hlavními hrdiny erotického příběhu. Dvě role. Žádné dlouhé přípravy.</span>
             <span class="exp-chunk" data-chunk="1">Jen hravost a prožitek. Na jeden večer se stanete femme fatale a detektivem.</span>
             <span class="exp-chunk" data-chunk="2">Naše scénáře vás povedou. Jak daleko?</span>
-            <span class="exp-chunk exp-chunk--accent" data-chunk="3">To už je na vás.</span>
+            <span class="exp-chunk exp-chunk--accent" id="expAccent" data-chunk="3">To už je jen na vás<span class="exp-dots" aria-hidden="true"><span class="exp-dot">.</span><span class="exp-dot">.</span><span class="exp-dot">.</span></span></span>
           </p>
         </div>
 
-        <!-- VRSTVA 3: IMAGINE (na zvětšeném obdélníku) -->
+        <!-- VRSTVA 3: IMAGINE (ořezaná přesně podle bílého obdélníku) -->
         <div class="imagine-layer" id="imagineLayer" aria-hidden="true">
           <div class="deck-stage imagine-stage">
             <article class="deck-item imagine-row" data-imagine-item>
@@ -298,7 +298,7 @@
       </div>
     </section>
 
-    <!-- 4 & 5. INSIDE — INTERAKTIVNÍ SHOWCASE -> PŘECHOD DO DETAILU -->
+    <!-- 4 & 5. INSIDE — JAMES BOND CIRCLE INTRO -> DARK BLUE SHOWCASE -> DETAIL -> CIRCLE OUTRO -->
     <section
       class="section-inside-stage"
       id="inside"
@@ -306,7 +306,10 @@
       data-headline-alt="INSIDE"
     >
       <div class="inside-stage__sticky">
-        <!-- Vrstva A: Showcase s 4 stavy (při přechodu odjede doleva) -->
+        <!-- Bond-style tmavě modrý kruh (pozadí sekce INSIDE) -->
+        <div class="inside-circle-bg" id="insideCircleBg" aria-hidden="true"></div>
+
+        <!-- Vrstva A: Showcase s 4 stavy (čistý střih bez bounce) -->
         <div class="inside-showcase__wrap" id="insideShowcaseWrap">
           <div class="inside-showcase__stage" id="insideShowcaseStage">
             <img src="./assets/inside-1.png" alt="Scénář pro ni a pro něj" class="inside-showcase__img is-active" data-inside-img="0" loading="lazy" decoding="async" />
@@ -380,7 +383,7 @@
       </div>
     </section>
 
-    <!-- 6. REVIEWS (push-out deck po řádcích: 2 / 3 / 2) -->
+    <!-- 6. REVIEWS (plynulý scroll vzhůru, mizí do ztracena před menubarem) -->
     <section
       class="section-deck section-reviews"
       id="reviews"

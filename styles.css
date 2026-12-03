@@ -54,6 +54,7 @@ body {
   font-family: var(--font-serif);
   line-height: 1.5;
   overflow-x: clip;
+  background: var(--bg);
 }
 
 img {
@@ -84,7 +85,7 @@ textarea {
   text-transform: uppercase;
   padding: 0.85rem 2.3rem;
   cursor: pointer;
-  transition: transform 0.2s var(--ease-apple), background-color 0.2s ease;
+  transition: transform 0.2s var(--ease-apple), background-color 0.2s ease, color 0.2s ease;
 }
 
 .btn-primary:hover {
@@ -122,7 +123,7 @@ textarea {
 }
 
 /* ==========================================================================
-   STICKY HEADER (ASMR vlevo | 6× SVG navigace uprostřed | Objednat vpravo)
+   STICKY HEADER (pasivní SVG skryté, ukáží se všechny na hover 100 % opacity)
    ========================================================================== */
 .site-header {
   position: fixed;
@@ -145,13 +146,22 @@ textarea {
   opacity: 0;
   pointer-events: none;
   transform: translateY(-6px);
-  transition: opacity 0.35s var(--ease-apple), transform 0.35s var(--ease-apple);
+  transition: opacity 0.35s var(--ease-apple), transform 0.35s var(--ease-apple), background 0.3s ease;
 }
 
 .site-header.is-visible {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
+}
+
+.site-header.is-dark {
+  background: linear-gradient(
+    to bottom,
+    rgba(7, 4, 42, 0.96) 0%,
+    rgba(7, 4, 42, 0.86) 72%,
+    rgba(7, 4, 42, 0) 100%
+  );
 }
 
 .header-btn--asmr {
@@ -175,8 +185,12 @@ textarea {
   transition: background-color 0.2s ease, transform 0.2s var(--ease-apple);
 }
 
+.site-header.is-dark .header-btn--asmr {
+  background: rgba(7, 4, 42, 0.7);
+}
+
 .header-btn--asmr:hover {
-  background: rgba(246, 0, 78, 0.08);
+  background: rgba(246, 0, 78, 0.12);
 }
 
 .header-btn--asmr .asmr-icon {
@@ -212,13 +226,28 @@ textarea {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.header-nav__item.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Po najetí myši na menu se ukážou všechny položky se 100 % opacity */
+.site-header:hover .header-nav__item,
+.header-nav:focus-within .header-nav__item {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .header-nav__mask {
   display: block;
   height: clamp(18px, 1.8vw, 34px);
   aspect-ratio: var(--mask-ratio, 5);
-  background-color: rgba(246, 0, 78, 0.5);
+  background-color: var(--ac);
   -webkit-mask-image: var(--mask-url);
   mask-image: var(--mask-url);
   -webkit-mask-size: contain;
@@ -227,15 +256,20 @@ textarea {
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-apple);
 }
 
 .header-nav__item:hover .header-nav__mask {
   background-color: var(--ac);
+  transform: translateY(-1px);
 }
 
 .header-nav__item.is-active .header-nav__mask {
   background-color: var(--fg);
+}
+
+.site-header.is-dark .header-nav__item.is-active .header-nav__mask {
+  background-color: var(--bg);
 }
 
 .header-btn--order {
@@ -245,13 +279,18 @@ textarea {
   font-feature-settings: "liga" 0;
 }
 
+.site-header.is-dark .header-btn--order:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
 /* ==========================================================================
    1, 2 & 3. OPENING STAGE: HERO -> EXPERIENCE -> IMAGINE
    ========================================================================== */
 .section-opening-stage {
   position: relative;
   z-index: 1;
-  height: 520svh;
+  height: 580svh;
   background: var(--bg);
 }
 
@@ -263,6 +302,7 @@ textarea {
   place-items: center;
   padding: clamp(16px, 3vw, 48px);
   overflow: hidden;
+  background: var(--bg);
 }
 
 .opening-stage__hero-wrap {
@@ -276,7 +316,7 @@ textarea {
 .morph-box {
   position: relative;
   width: 100%;
-  height: min(78svh, 840px);
+  height: min(76svh, 820px);
 }
 
 .morph-box__bg {
@@ -381,13 +421,24 @@ textarea {
   gap: 16px;
 }
 
-.hero-badge__top img {
+/* SVG ikony v Hero přebarvené na tmavě modrou #07042a přes mask-image */
+.hero-badge__icon {
+  display: block;
   width: 20px;
   height: 20px;
-  object-fit: contain;
+  background-color: var(--fg);
+  -webkit-mask-image: var(--icon-url);
+  mask-image: var(--icon-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  flex-shrink: 0;
 }
 
-.hero-badge__top span {
+.hero-badge__top span:last-child {
   font-family: var(--font-credits);
   font-weight: 500;
   font-size: 20px;
@@ -403,8 +454,9 @@ textarea {
   white-space: nowrap;
 }
 
+/* Trust bar s 2× větším horním odstupem (64px) */
 .hero-trust-bar {
-  padding-top: 32px;
+  padding-top: 64px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -445,10 +497,12 @@ textarea {
 }
 
 .exp-chunk--accent {
-  display: block;
+  display: inline-block;
   margin-top: 0.14em;
   font-style: italic;
   color: var(--ac);
+  transform-origin: left bottom;
+  will-change: transform, opacity;
 }
 
 .exp-word {
@@ -458,7 +512,18 @@ textarea {
   will-change: opacity;
 }
 
-/* Imagine vrstva */
+.exp-dots {
+  display: inline-block;
+  margin-left: 0.04em;
+}
+
+.exp-dot {
+  display: inline-block;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Imagine vrstva — dynamicky ořezávaná přes clip-path podle bílého obdélníku */
 .imagine-layer {
   position: absolute;
   inset: 0;
@@ -469,7 +534,7 @@ textarea {
   padding: var(--header-h) clamp(24px, 6vw, 96px) 32px;
   pointer-events: none;
   opacity: 0;
-  will-change: opacity;
+  will-change: opacity, clip-path;
 }
 
 .imagine-stage {
@@ -495,6 +560,7 @@ textarea {
   justify-content: center;
   padding: var(--header-h) clamp(20px, 5vw, 80px) 32px;
   overflow: hidden;
+  background: var(--bg);
 }
 
 .deck-stage {
@@ -541,14 +607,14 @@ textarea {
 }
 
 /* ==========================================================================
-   4 & 5. INSIDE — SPOJENÁ SCÉNA (NÁSTUP VE STŘEDU -> SHOWCASE -> DETAIL)
+   4 & 5. INSIDE — DARK BLUE BOND CIRCLE INTRO -> SHOWCASE -> DETAIL -> OUTRO
    ========================================================================== */
 .section-inside-stage {
   position: relative;
   z-index: 2;
-  height: 680svh;
+  height: 640svh;
   margin-top: -100svh;
-  background: transparent;
+  background: var(--bg);
 }
 
 .inside-stage__sticky {
@@ -559,6 +625,24 @@ textarea {
   display: grid;
   place-items: center;
   padding: calc(var(--header-h) + 8px) clamp(20px, 5vw, 72px) clamp(24px, 4vh, 48px);
+  background: var(--bg);
+}
+
+/* Tmavě modrý kruh (James Bond intro & outro) */
+.inside-circle-bg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 160px;
+  height: 160px;
+  margin-left: -80px;
+  margin-top: -80px;
+  border-radius: 50%;
+  background: var(--fg);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .inside-showcase__wrap {
@@ -603,23 +687,50 @@ textarea {
   will-change: opacity;
 }
 
+/* Inverze barev v tmavě modré sekci INSIDE (vše tmavě modré -> bílé) */
 .inside-tab {
   border: 0;
   background: transparent;
   padding: 6px 2px;
   font-family: var(--font-display);
   font-size: var(--fs-inside-tab);
-  color: var(--muted-50);
+  color: rgba(255, 255, 255, 0.45);
   cursor: pointer;
   transition: color 0.25s ease;
 }
 
 .inside-tab:hover {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .inside-tab.is-active {
   color: var(--ac);
+}
+
+.inside-detail__wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--header-h) clamp(20px, 5vw, 80px) 32px;
+  pointer-events: none;
+  opacity: 0;
+  color: var(--bg);
+  will-change: transform, opacity;
+}
+
+.inside-detail__box {
+  width: min(620px, 92%);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 64px rgba(0, 0, 0, 0.45));
+  will-change: transform, opacity;
+}
+
+.inside-detail__wrap .split-paragraph {
+  color: var(--bg);
 }
 
 .inside-offer {
@@ -652,7 +763,7 @@ textarea {
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.3;
-  color: rgba(7, 4, 42, 0.5);
+  color: rgba(255, 255, 255, 0.55);
   text-align: center;
   opacity: 0;
   transition: opacity 0.5s ease-in-out;
@@ -676,7 +787,7 @@ textarea {
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.2;
-  color: var(--fg);
+  color: var(--bg);
   margin-top: 4px;
 }
 
@@ -688,12 +799,17 @@ textarea {
   margin-bottom: 20px;
 }
 
+.inside-offer__cta:hover {
+  background: var(--bg);
+  color: var(--fg);
+}
+
 .inside-offer__note {
   margin: 0 0 44px;
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.45;
-  color: var(--fg);
+  color: var(--bg);
 }
 
 .inside-offer__note a {
@@ -709,37 +825,11 @@ textarea {
   font-family: var(--font-serif);
   font-size: 13px;
   line-height: 1.5;
-  color: var(--fg);
+  color: rgba(255, 255, 255, 0.65);
 }
 
-.section-reviews {
-  position: relative;
-  z-index: 10;
-  background: var(--bg);
-  margin-top: -100svh;
-  box-shadow: 0 -24px 64px rgba(7, 4, 42, 0.06);
-}
-
-/* Detail vrstva (solo krabice vlevo + texty vpravo) */
-.inside-detail__wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--header-h) clamp(20px, 5vw, 80px) 32px;
-  pointer-events: none;
-  opacity: 0;
-  will-change: opacity;
-}
-
-.inside-detail__box {
-  width: min(620px, 92%);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 28px 56px rgba(7, 4, 42, 0.14));
-  will-change: transform, opacity;
+.inside-offer__contents strong {
+  color: var(--bg);
 }
 
 /* ==========================================================================
@@ -855,8 +945,14 @@ textarea {
 }
 
 /* ==========================================================================
-   6. REVIEWS (push-out po řádcích)
+   6. REVIEWS (scrollují dál vzhůru a mizí před menubarem)
    ========================================================================== */
+.section-reviews {
+  position: relative;
+  z-index: 10;
+  background: var(--bg);
+}
+
 .reviews-stage {
   max-width: 1640px;
   margin: 0 auto;
@@ -1511,7 +1607,6 @@ textarea {
   }
 
   .section-inside-stage,
-  .section-reviews,
   .section-about {
     margin-top: 0;
     box-shadow: none;
@@ -1552,7 +1647,7 @@ textarea {
 @media (max-width: 600px), (max-height: 700px) {
   .morph-box {
     height: auto;
-    min-height: min(72svh, 540px);
+    min-height: min(68svh, 520px);
   }
 
   .hero-layer {
@@ -1601,12 +1696,12 @@ textarea {
     gap: 10px;
   }
 
-  .hero-badge__top img {
+  .hero-badge__icon {
     width: 16px;
     height: 16px;
   }
 
-  .hero-badge__top span {
+  .hero-badge__top span:last-child {
     font-size: 16px;
   }
 
@@ -1617,7 +1712,7 @@ textarea {
   .hero-trust-bar {
     flex-direction: column;
     gap: 6px;
-    padding-top: 16px;
+    padding-top: 28px;
     font-size: 13px;
   }
 }
