@@ -330,22 +330,22 @@
       circleScale = 1;
       circleOpacity = 0;
     } else if (p < PHASE_LEFT_END) {
-      // 1. Plynulý výjezd zprava až se levá hrana kruhu dotkne levého okraje obrazovky
-      const t = smoothstep(p / PHASE_LEFT_END);
+      // 1. Lineární výjezd zprava až se levá hrana kruhu dotkne levého okraje obrazovky
+      const t = clamp01(p / PHASE_LEFT_END);
       circleX = lerp(vw / 2 + radius, -vw / 2 + radius, t);
       circleScale = 1;
       circleOpacity = 1;
       circleClickable = true;
     } else if (p < PHASE_CENTER_END) {
-      // 2. Plynulý přesun z levého okraje přesně na střed
-      const t = smoothstep((p - PHASE_LEFT_END) / (PHASE_CENTER_END - PHASE_LEFT_END));
+      // 2. Lineární přesun z levého okraje přesně na střed
+      const t = clamp01((p - PHASE_LEFT_END) / (PHASE_CENTER_END - PHASE_LEFT_END));
       circleX = lerp(-vw / 2 + radius, 0, t);
       circleScale = 1;
       circleOpacity = 1;
       circleClickable = true;
     } else if (p < INTRO_END) {
-      // 3. Plynulý zoom ze středu přes celou obrazovku
-      const t = smoothstep((p - PHASE_CENTER_END) / (INTRO_END - PHASE_CENTER_END));
+      // 3. Lineární zoom ze středu přes celou obrazovku
+      const t = clamp01((p - PHASE_CENTER_END) / (INTRO_END - PHASE_CENTER_END));
       circleX = 0;
       circleScale = lerp(1, fullScale, t);
       circleOpacity = 1;
@@ -357,11 +357,11 @@
       circleOpacity = 1;
       isDarkTheme = true;
     } else {
-      // Rychlé smrštění kruhu při odchodu do Reviews
-      const outT = smoothstep(clamp01((p - OUTRO_START) / 0.08));
+      // Lineární smrštění kruhu při odchodu do Reviews
+      const outT = clamp01((p - OUTRO_START) / 0.08);
       circleX = 0;
       circleScale = lerp(fullScale, 0.15, outT);
-      circleOpacity = 1 - smoothstep(clamp01((outT - 0.45) / 0.55));
+      circleOpacity = 1 - clamp01((outT - 0.45) / 0.55);
       isDarkTheme = outT < 0.35;
     }
 
@@ -493,7 +493,7 @@
 
     const decoOpacity = 1 - smoothstep(clamp01((p - 0.50) / 0.18));
     if (footerMorphLogo) footerMorphLogo.style.opacity = decoOpacity.toFixed(3);
-    if (footerMorphFrame) footerMorphFrame.style.opacity = (0.24 * decoOpacity).toFixed(3);
+    if (footerMorphFrame) footerMorphFrame.style.opacity = decoOpacity.toFixed(3);
 
     siteFooter.style.opacity = contentT.toFixed(3);
     siteFooter.classList.toggle('is-interactive', contentT > 0.5);

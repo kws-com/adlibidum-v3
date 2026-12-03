@@ -1198,7 +1198,6 @@ textarea {
   will-change: transform, opacity, border-radius;
 }
 
-/* Šedé dekorativní okraje uvnitř (stejná geometrie jako v Hero) */
 .footer-morph-box__frame {
   position: absolute;
   inset: 14px;
@@ -1206,7 +1205,7 @@ textarea {
   height: calc(100% - 28px);
   object-fit: fill;
   filter: brightness(0) invert(1);
-  opacity: 0.24;
+  opacity: 1;
   pointer-events: none;
   user-select: none;
   will-change: opacity;
