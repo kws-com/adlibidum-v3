@@ -30,12 +30,6 @@
     });
   });
 
-  // Časové rozsahy v rámci celé sekce #openingStage (0..1):
-  // 0.00–0.08: Hero mizí, obdélník se zvětší
-  // 0.09–0.47: Experience slovo po slovu + stmívání bloků
-  // 0.48–0.55: Experience mizí, obdélník se podruhé zvětší
-  // 0.55–0.89: Imagine (Scény -> Předehra -> Vášeň, stop na středu)
-  // 0.89–1.00: Imagine mizí, obdélník se potřetí zvětší a zmizí (opacity -> 0)
   const CHUNK_RANGES = [
     [0.09, 0.21],
     [0.21, 0.34],
@@ -141,7 +135,6 @@
     const stepVh = isReviews ? 85 : 65;
     const spreadVh = isReviews ? 58 : 44;
 
-    // Reviews dostanou +100svh navíc, aby na konci zůstaly stát při nájezdu About
     section.style.height = `${items.length * stepVh + (isReviews ? 125 : 25)}svh`;
     return { section, items, spreadVh, isReviews };
   });
@@ -184,59 +177,7 @@
   }
 
   /* ========================================================================
-     3. STICKY HEADER & 6-SVG NAVIGACE
-     ======================================================================== */
-  const header = document.getElementById('siteHeader');
-  const navItems = [...document.querySelectorAll('.header-nav__item')];
-  const navTargets = [...document.querySelectorAll('[data-nav-target]')];
-
-  function setActiveNav(id) {
-    navItems.forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.navTarget === id);
-    });
-  }
-
-  function updateHeader(openingP) {
-    if (!header) return;
-    const showHeader = openingP > 0.07;
-    header.classList.toggle('is-visible', showHeader);
-    header.setAttribute('aria-hidden', String(!showHeader));
-
-    const pivot = window.innerHeight * 0.35;
-    const sections = ['inside', 'reviews', 'about', 'faq'];
-    let activeId = null;
-
-    for (const id of sections) {
-      const el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= pivot) activeId = id;
-    }
-
-    if (activeId) {
-      setActiveNav(activeId);
-    } else if (openingP >= 0.51) {
-      setActiveNav('imagine');
-    } else {
-      setActiveNav('experience');
-    }
-  }
-
-  navTargets.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.navTarget;
-      if ((target === 'experience' || target === 'imagine') && openingStage) {
-        const top = openingStage.getBoundingClientRect().top + window.scrollY;
-        const scrollable = openingStage.offsetHeight - window.innerHeight;
-        const ratio = target === 'experience' ? 0.14 : 0.58;
-        window.scrollTo({ top: top + scrollable * ratio, behavior: 'smooth' });
-      } else {
-        const el = document.getElementById(target);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
-
-  /* ========================================================================
-     4. INSIDE STAGE (nástup ve středu -> 4 taby -> posun doleva -> detail + zoom)
+     3. INSIDE STAGE (nástup ve středu -> 4 taby -> posun doleva -> detail + zoom)
      ======================================================================== */
   const insideSection = document.getElementById('inside');
   const insideShowcaseWrap = document.getElementById('insideShowcaseWrap');
@@ -252,7 +193,7 @@
   const INTRO_END = 0.10;      // 0.00–0.10: zhmotnění krabice ve středu (scale + opacity)
   const SHOWCASE_END = 0.36;   // 0.10–0.36: 4 taby showcase (čistý střih bez bounce)
   const TRANSITION_END = 0.46; // 0.36–0.46: posun doleva + spawn solo krabice
-  const DETAIL_END = 0.72;     // 0.46–0.72: 3 odstavce + cenovka (0.72–1.00 dlouhá pauza před Reviews)
+  const DETAIL_END = 0.72;     // 0.46–0.72: 3 odstavce + cenovka (0.72–1.00 pauza před Reviews)
   let activeInsideStep = 0;
 
   function setInsideStep(index) {
@@ -346,6 +287,72 @@
   });
 
   /* ========================================================================
+     4. STICKY HEADER & 6-SVG NAVIGACE (přesné cílové pozice bez prázdných míst)
+     ======================================================================== */
+  const header = document.getElementById('siteHeader');
+  const navItems = [...document.querySelectorAll('.header-nav__item')];
+  const navTargets = [...document.querySelectorAll('[data-nav-target]')];
+
+  function setActiveNav(id) {
+    navItems.forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.navTarget === id);
+    });
+  }
+
+  function updateHeader(openingP) {
+    if (!header) return;
+    const showHeader = openingP > 0.07;
+    header.classList.toggle('is-visible', showHeader);
+    header.setAttribute('aria-hidden', String(!showHeader));
+
+    const pivot = window.innerHeight * 0.35;
+    const sections = ['inside', 'reviews', 'about', 'faq'];
+    let activeId = null;
+
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= pivot) activeId = id;
+    }
+
+    if (activeId) {
+      setActiveNav(activeId);
+    } else if (openingP >= 0.51) {
+      setActiveNav('imagine');
+    } else {
+      setActiveNav('experience');
+    }
+  }
+
+  navTargets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.navTarget;
+
+      if ((target === 'experience' || target === 'imagine') && openingStage) {
+        const top = openingStage.getBoundingClientRect().top + window.scrollY;
+        const scrollable = openingStage.offsetHeight - window.innerHeight;
+        const ratio = target === 'experience' ? 0.14 : 0.58;
+        window.scrollTo({ top: top + scrollable * ratio, behavior: 'smooth' });
+        return;
+      }
+
+      if (target === 'inside' && insideSection) {
+        // Skočí rovnou na plně viditelný 1. obrázek (INTRO_END + malá rezerva)
+        const top = insideSection.getBoundingClientRect().top + window.scrollY;
+        const scrollable = insideSection.offsetHeight - window.innerHeight;
+        const targetY = top + (INTRO_END + 0.015) * scrollable;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+        return;
+      }
+
+      const el = document.getElementById(target);
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ========================================================================
      5. SCROLL LOOP
      ======================================================================== */
   let ticking = false;
@@ -366,13 +373,17 @@
   onScroll();
 
   /* ========================================================================
-     6. ASMR, FAQ, NEWSLETTER, OBJEDNÁVKOVÝ MODAL, ROTUJÍCÍ EYEBROW
+     6. LAZY-LOAD ASMR, FAQ, NEWSLETTER, OBJEDNÁVKOVÝ MODAL, ROTUJÍCÍ EYEBROW
      ======================================================================== */
   const asmrBtn = document.getElementById('asmrToggle');
   if (asmrBtn) {
-    const audio = new Audio('./assets/adlibidum-asmr.mp3');
-    audio.loop = true;
+    let audio = null; // Načte se až při prvním kliknutí (šetří 2,6 MB na initial load)
+
     asmrBtn.addEventListener('click', () => {
+      if (!audio) {
+        audio = new Audio('./assets/adlibidum-asmr.mp3');
+        audio.loop = true;
+      }
       if (audio.paused) {
         audio.play().then(() => {
           asmrBtn.classList.add('is-playing');

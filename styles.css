@@ -267,6 +267,7 @@ textarea {
 
 .opening-stage__hero-wrap {
   width: min(1288px, 100%);
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -305,7 +306,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(28px, 4.5vw, 64px) clamp(24px, 5.5vw, 88px);
+  padding: clamp(24px, 4.5vw, 64px) clamp(20px, 5.5vw, 88px);
   will-change: opacity;
 }
 
@@ -350,7 +351,7 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
+  gap: 12px 24px;
   margin-bottom: 20px;
 }
 
@@ -363,7 +364,7 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 24px 48px;
+  gap: 20px 48px;
   padding-top: 8px;
 }
 
@@ -1464,7 +1465,7 @@ textarea {
 }
 
 /* ==========================================================================
-   RESPONZIVITA
+   RESPONZIVITA & POJISTKA HERO KARTY NA MALÝCH DISPLEJÍCH
    ========================================================================== */
 @media (max-width: 1100px) {
   .header-nav {
@@ -1548,6 +1549,79 @@ textarea {
   }
 }
 
+@media (max-width: 600px), (max-height: 700px) {
+  .morph-box {
+    height: auto;
+    min-height: min(72svh, 540px);
+  }
+
+  .hero-layer {
+    position: relative;
+    padding: 28px 20px;
+  }
+
+  .hero-box__content {
+    align-items: center;
+    text-align: center;
+    gap: 0.65rem;
+  }
+
+  .hero-box__logo {
+    width: min(280px, 82%);
+  }
+
+  .hero-box__subtitle {
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+  }
+
+  .hero-box__actions {
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 12px;
+  }
+
+  .hero-box__cta,
+  .hero-box__more {
+    padding: 0.75rem 1.4rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-badges {
+    justify-content: center;
+    gap: 14px 20px;
+    padding-top: 4px;
+  }
+
+  .hero-badge {
+    gap: 6px;
+  }
+
+  .hero-badge__top {
+    gap: 10px;
+  }
+
+  .hero-badge__top img {
+    width: 16px;
+    height: 16px;
+  }
+
+  .hero-badge__top span {
+    font-size: 16px;
+  }
+
+  .hero-badge__label {
+    font-size: 11px;
+  }
+
+  .hero-trust-bar {
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 16px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 600px) {
   .field-row,
   .field-row--city {
@@ -1566,19 +1640,6 @@ textarea {
   .header-btn--order {
     padding: 0 20px;
     height: 36px;
-  }
-
-  .hero-badges {
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    gap: 16px;
-  }
-
-  .hero-trust-bar {
-    flex-direction: column;
-    gap: 8px;
-    padding-top: 20px;
   }
 
   .faq-item__answer {
