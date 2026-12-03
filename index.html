@@ -150,6 +150,9 @@
     </defs>
   </svg>
 
+  <!-- Star Wars Clock Wipe overlay (po směru hodinových ručiček: Footer -> Hero) -->
+  <div class="clock-wipe-overlay" id="clockWipeOverlay" aria-hidden="true"></div>
+
   <!-- STICKY HEADER -->
   <header class="site-header" id="siteHeader" aria-hidden="true">
     <button
@@ -323,7 +326,7 @@
           aria-label="Zobrazit obsah krabice"
         ></button>
 
-        <!-- Vrstva A: Showcase s 4 stavy (čistý střih bez bounce, klik i hover) -->
+        <!-- Vrstva A: Showcase s 4 stavy (rovnou 100 % opacity & scale, čistý střih, klik i hover) -->
         <div class="inside-showcase__wrap" id="insideShowcaseWrap">
           <div class="inside-showcase__stage" id="insideShowcaseStage">
             <img src="./assets/inside-1.png" alt="Scénář pro ni a pro něj" class="inside-showcase__img is-active" data-inside-img="0" loading="lazy" decoding="async" />
@@ -397,7 +400,7 @@
       </div>
     </section>
 
-    <!-- 6. REVIEWS (včetně posledního řádku vyjedou až na vrch do ztracena) -->
+    <!-- 6. REVIEWS (horní cíp vidět hned jak kruh INSIDE zmizí, poslední řádek vyjede až na vrch) -->
     <section
       class="section-deck section-reviews"
       id="reviews"
@@ -486,7 +489,7 @@
       </div>
     </section>
 
-    <!-- 7. ABOUT — CREDITS PŘIJEDOU ZESPODA JAKO VE FILMU, ZASTAVÍ SE A VEDLE NAJÍŽDÍ TEXTY -->
+    <!-- 7. ABOUT — CREDITS PŘIJEDOU ZESPODA, ZASTAVÍ SE, A PAK VYJEDE "TVOŘÍME VLASTNÍ..." A ZBYTEK -->
     <section
       class="section-deck section-split-deck section-about"
       id="about"
@@ -637,10 +640,12 @@
     </section>
   </main>
 
-  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER S KRUHOVOU ANIMACÍ ZE STŘEDU -->
+  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — REVERSE BOX ANIMACE (Scroll 1: tmavý box + bílé logo, Scroll 2: +33 %, Scroll 3: fullscreen + fade-in) -->
   <section class="footer-stage" id="footerStage">
     <div class="footer-stage__sticky">
-      <div class="footer-circle-bg" id="footerCircleBg" aria-hidden="true"></div>
+      <div class="footer-morph-box" id="footerMorphBox" aria-hidden="true">
+        <span class="footer-morph-box__logo" id="footerMorphLogo" style="--logo-url: url('./assets/adlibidum-logo.svg');"></span>
+      </div>
 
       <footer class="site-footer" id="siteFooter">
         <div class="footer-inner">
@@ -690,7 +695,7 @@
 
           <div class="footer-bottom">
             <span>© AdLibidum</span>
-            <a href="#openingStage" class="footer-top-link">Zpět nahoru ↑</a>
+            <button type="button" class="footer-top-link" id="backToTopBtn">Zpět nahoru ↑</button>
           </div>
 
           <div class="footer-legal">

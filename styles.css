@@ -64,6 +64,23 @@ body {
   pointer-events: none;
 }
 
+/* Star Wars Clock Wipe overlay (po směru hodinových ručiček) */
+.clock-wipe-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  background: var(--fg);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.clock-wipe-overlay.is-active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 img {
   display: block;
   max-width: 100%;
@@ -288,7 +305,7 @@ textarea {
   display: block;
   height: clamp(18px, 1.8vw, 34px);
   aspect-ratio: var(--mask-ratio, 5);
-  background-color: var(--fg); /* Pasivní na světlém: tmavě-modrá */
+  background-color: var(--fg);
   -webkit-mask-image: var(--mask-url);
   mask-image: var(--mask-url);
   -webkit-mask-size: contain;
@@ -301,14 +318,14 @@ textarea {
 }
 
 .site-header.is-dark .header-nav__mask {
-  background-color: var(--bg); /* Pasivní na tmavém: bílá */
+  background-color: var(--bg);
 }
 
 .header-nav__item:hover .header-nav__mask,
 .header-nav__item.is-active .header-nav__mask,
 .site-header.is-dark .header-nav__item:hover .header-nav__mask,
 .site-header.is-dark .header-nav__item.is-active .header-nav__mask {
-  background-color: var(--ac); /* Aktivní i hover vždy růžová, bez posunu pozice */
+  background-color: var(--ac);
 }
 
 .header-btn--order {
@@ -324,7 +341,7 @@ textarea {
 .section-opening-stage {
   position: relative;
   z-index: 1;
-  height: 580svh;
+  height: 550svh;
   background: var(--bg);
 }
 
@@ -525,7 +542,7 @@ textarea {
 }
 
 .exp-chunk {
-  transition: opacity 0.18s linear;
+  transition: opacity 0.12s linear;
 }
 
 .exp-chunk--accent {
@@ -640,14 +657,14 @@ textarea {
 
 /* ==========================================================================
    4 & 5. INSIDE — DARK BLUE BOND CIRCLE INTRO -> SHOWCASE -> DETAIL -> OUTRO
-   Začíná až po dojetí "Vášeň" na 100 % (margin-top: 0)
+   Zkrácená pauza mezi IMAGINE a INSIDE (-48svh)
    ========================================================================== */
 .section-inside-stage {
   position: relative;
   z-index: 2;
-  height: 600svh;
-  margin-top: 0;
-  background: var(--bg);
+  height: 580svh;
+  margin-top: -48svh;
+  background: transparent;
 }
 
 .inside-stage__sticky {
@@ -658,7 +675,7 @@ textarea {
   display: grid;
   place-items: center;
   padding: calc(var(--header-h) + 8px) clamp(20px, 5vw, 72px) clamp(24px, 4vh, 48px);
-  background: var(--bg);
+  background: transparent;
 }
 
 /* Tmavě modrý kruh (James Bond intro & outro, interaktivní na hover/klik) */
@@ -910,12 +927,12 @@ textarea {
 }
 
 /* ==========================================================================
-   6. REVIEWS (plynulý scroll až na vrch do ztracena + rychlý nástup po INSIDE)
+   6. REVIEWS (horní cíp recenzí vykukuje hned jak kruh INSIDE zmizí na 0)
    ========================================================================== */
 .section-reviews {
   position: relative;
   z-index: 10;
-  margin-top: -32svh; /* Hned při smršťování kruhu INSIDE vykukují Reviews */
+  margin-top: -58svh;
   background: transparent;
 }
 
@@ -980,13 +997,13 @@ textarea {
 }
 
 /* ==========================================================================
-   7. ABOUT — CREDITS PŘIJÍŽDÍ ZESPODA JAKO VE FILMU A PAK SE ZASTAVÍ
+   7. ABOUT — ZKRÁCENÁ MEZERA PO REVIEWS (-58svh), CREDITS -> TEXTY ZESPODA
    ========================================================================== */
 .section-about {
   position: relative;
   z-index: 20;
   background: var(--bg);
-  margin-top: -28svh;
+  margin-top: -58svh;
 }
 
 .about-credits {
@@ -1064,12 +1081,12 @@ textarea {
 }
 
 /* ==========================================================================
-   8. F.A.Q. (extra bottom padding, aby FAQ zmizelo z viewfinderu před footerem)
+   8. F.A.Q.
    ========================================================================== */
 .section-faq {
   position: relative;
   z-index: 25;
-  padding: clamp(110px, 15vh, 190px) clamp(20px, 5vw, 80px) clamp(200px, 34vh, 360px);
+  padding: clamp(110px, 15vh, 190px) clamp(20px, 5vw, 80px) clamp(180px, 28vh, 300px);
   background: var(--bg);
 }
 
@@ -1144,12 +1161,15 @@ textarea {
 }
 
 /* ==========================================================================
-   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER S KRUHOVÝM ROZBALENÍM ZE STŘEDU
+   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — REVERSE BOX ANIMACE (3 kroky)
+   Scroll 1: tmavěmodrý box + bílé logo AdLibidum
+   Scroll 2: zvětší se o 33 %
+   Scroll 3: fullscreen + fade-in footeru
    ========================================================================== */
 .footer-stage {
   position: relative;
   z-index: 30;
-  height: 185svh;
+  height: 260svh;
   background: var(--bg);
 }
 
@@ -1164,20 +1184,37 @@ textarea {
   background: var(--bg);
 }
 
-.footer-circle-bg {
+.footer-morph-box {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 160px;
-  height: 160px;
-  margin-left: -80px;
-  margin-top: -80px;
-  border-radius: 50%;
+  width: min(1040px, 82vw);
+  height: min(64svh, 660px);
   background: var(--fg);
+  box-shadow: 0 32px 96px rgba(7, 4, 42, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 1;
-  transform: scale(0);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: transform 0.55s var(--ease-apple), opacity 0.4s ease;
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
+}
+
+.footer-morph-box__logo {
+  display: block;
+  width: min(440px, 68%);
+  aspect-ratio: 255 / 42;
+  background-color: var(--bg);
+  -webkit-mask-image: var(--logo-url);
+  mask-image: var(--logo-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: opacity 0.35s ease;
 }
 
 .site-footer {
@@ -1191,7 +1228,14 @@ textarea {
   color: var(--bg);
   padding: calc(var(--header-h) + 24px) clamp(24px, 6vw, 96px) clamp(32px, 5vh, 56px);
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease-apple);
   will-change: opacity;
+}
+
+.site-footer.is-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .footer-inner {
@@ -1336,8 +1380,12 @@ textarea {
 }
 
 .footer-top-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
   color: var(--muted);
   text-decoration: none;
+  cursor: pointer;
   transition: color 0.2s ease;
 }
 
@@ -1747,12 +1795,13 @@ textarea {
     background: var(--fg);
   }
 
-  .footer-circle-bg {
+  .footer-morph-box {
     display: none;
   }
 
   .site-footer {
     opacity: 1 !important;
+    pointer-events: auto !important;
     padding-top: 72px;
   }
 
