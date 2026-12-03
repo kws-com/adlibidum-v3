@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@300;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Roboto+Condensed:wght@300;500;800&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -23,28 +23,31 @@
       aria-label="Přehrát ASMR"
       aria-pressed="false"
     >
-      <span class="asmr-icon asmr-icon--play" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-          <polygon points="4,2.5 13.5,8 4,13.5" />
-        </svg>
-      </span>
-      <span class="asmr-icon asmr-icon--pause" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-          <rect x="3" y="2.5" width="3.5" height="11" rx="0.8" />
-          <rect x="9.5" y="2.5" width="3.5" height="11" rx="0.8" />
-        </svg>
-      </span>
+      <img src="./assets/play.svg" alt="" aria-hidden="true" class="asmr-icon asmr-icon--play" />
+      <img src="./assets/pause.svg" alt="" aria-hidden="true" class="asmr-icon asmr-icon--pause" />
       <span class="header-btn__label">ASMR</span>
     </button>
 
-    <div class="header-headline" aria-live="polite">
-      <img
-        id="headerHeadlineImg"
-        src="./assets/headline-experience.svg"
-        alt="EXPERIENCE"
-        class="header-headline__img"
-      />
-    </div>
+    <nav class="header-nav" aria-label="Navigace sekcemi">
+      <button type="button" class="header-nav__item is-active" data-nav-target="experience" aria-label="Experience">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-experience.svg'); --mask-ratio: 8.26;"></span>
+      </button>
+      <button type="button" class="header-nav__item" data-nav-target="imagine" aria-label="Imagine">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-imagine.svg'); --mask-ratio: 5.88;"></span>
+      </button>
+      <button type="button" class="header-nav__item" data-nav-target="inside" aria-label="Inside">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-inside.svg'); --mask-ratio: 4.47;"></span>
+      </button>
+      <button type="button" class="header-nav__item" data-nav-target="reviews" aria-label="Reviews">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-reviews.svg'); --mask-ratio: 5.97;"></span>
+      </button>
+      <button type="button" class="header-nav__item" data-nav-target="about" aria-label="About">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-about.svg'); --mask-ratio: 4.70;"></span>
+      </button>
+      <button type="button" class="header-nav__item" data-nav-target="faq" aria-label="F.A.Q.">
+        <span class="header-nav__mask" style="--mask-url: url('./assets/headline-faq.svg'); --mask-ratio: 2.70;"></span>
+      </button>
+    </nav>
 
     <button type="button" class="btn-primary header-btn--order" data-open-order>
       Objednat
@@ -52,9 +55,10 @@
   </header>
 
   <main>
-  <!-- 1, 2 & 3. HERO -> EXPERIENCE -> IMAGINE (jedna plynulá morph sekvence) -->
-      <section class="section-opening-stage" id="openingStage">
-        <div class="opening-stage__sticky">
+    <!-- 1, 2 & 3. HERO -> EXPERIENCE -> IMAGINE (jedna plynulá morph sekvence) -->
+    <section class="section-opening-stage" id="openingStage">
+      <div class="opening-stage__sticky">
+        <div class="opening-stage__hero-wrap">
           <!-- Bílý obdélník, který se 3× odpoutá a zvětší -->
           <div class="morph-box" id="morphBox">
             <div class="morph-box__bg" id="morphBoxBg">
@@ -69,12 +73,6 @@
 
             <!-- VRSTVA 1: HERO -->
             <div class="hero-layer" id="heroLayer">
-              <div class="hero-box__meta hero-box__meta--top">
-                <span>2 hráči</span>
-                <span>~3 hodiny</span>
-                <span>18+</span>
-              </div>
-
               <div class="hero-box__center">
                 <div class="hero-box__content">
                   <img
@@ -84,132 +82,171 @@
                   />
                   <h1 class="hero-box__title">HRA, KTERÁ VÁS (S)VEDE</h1>
                   <p class="hero-box__subtitle">
-                    Scénář pro nezapomenutelné rande,<br />
-                    v pohodlí vašeho domova.
+                    Provedeme vás smyslným zážitkem, v pohodlí vašeho domova.<br />
+                    Dopřejte si scénář pro nezapomenutelné rande.
                   </p>
-                  <button type="button" class="btn-primary hero-box__cta" data-open-order>
-                    Objednat
-                  </button>
+
+                  <div class="hero-box__actions">
+                    <button type="button" class="btn-primary hero-box__cta" data-open-order>
+                      Objednat za 1 290 Kč
+                    </button>
+                    <button type="button" class="btn-outline hero-box__more" data-nav-target="experience">
+                      Jak to probíhá
+                    </button>
+                  </div>
+
+                  <div class="hero-badges">
+                    <div class="hero-badge">
+                      <div class="hero-badge__top">
+                        <img src="./assets/players.svg" alt="" aria-hidden="true" />
+                        <span>2</span>
+                      </div>
+                      <span class="hero-badge__label">Hraní rolí</span>
+                    </div>
+                    <div class="hero-badge">
+                      <div class="hero-badge__top">
+                        <img src="./assets/time.svg" alt="" aria-hidden="true" />
+                        <span>3 h</span>
+                      </div>
+                      <span class="hero-badge__label">Procházení příběhem</span>
+                    </div>
+                    <div class="hero-badge">
+                      <div class="hero-badge__top">
+                        <img src="./assets/heart.svg" alt="" aria-hidden="true" />
+                        <span>18+</span>
+                      </div>
+                      <span class="hero-badge__label">Tělesná interakce</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div class="hero-box__meta hero-box__meta--bottom">
-                <span>Hraní rolí</span>
-                <span>Procházení příběhem</span>
-                <span>Tělesná interakce</span>
-              </div>
             </div>
           </div>
 
-          <!-- VRSTVA 2: EXPERIENCE -->
-          <div class="experience-layer" id="experienceLayer" aria-hidden="true">
-            <p class="experience-text" id="experienceText">
-              <span class="exp-chunk" data-chunk="0">Staňte se hlavními hrdiny erotického příběhu. Dvě role. Žádné dlouhé přípravy.</span>
-              <span class="exp-chunk" data-chunk="1">Jen hravost a prožitek. Na jeden večer se stanete femme fatale a detektivem.</span>
-              <span class="exp-chunk" data-chunk="2">Naše scénáře vás povedou. Jak daleko?</span>
-              <span class="exp-chunk exp-chunk--accent" data-chunk="3">To už je na vás.</span>
-            </p>
-          </div>
-
-          <!-- VRSTVA 3: IMAGINE (na zvětšeném obdélníku) -->
-          <div class="imagine-layer" id="imagineLayer" aria-hidden="true">
-            <div class="deck-stage imagine-stage">
-              <article class="deck-item imagine-row" data-imagine-item>
-                <h2 class="imagine-row__title">Scény</h2>
-                <p class="imagine-row__text">
-                  … které vás nažhaví. Situace z oblíbeného erotického filmu si zažijete sami, bez kamery a publika. Jen vy dva.
-                </p>
-              </article>
-
-              <article class="deck-item imagine-row" data-imagine-item>
-                <h2 class="imagine-row__title">Předehra</h2>
-                <p class="imagine-row__text">
-                  … jakou jste nezažili. Provedeme vás dirty talkem, něžnými dotyky i hravým sváděním.
-                </p>
-              </article>
-
-              <article class="deck-item imagine-row" data-imagine-item>
-                <h2 class="imagine-row__title">Vášeň</h2>
-                <p class="imagine-row__text">
-                  Uvidíte partnera i sebe novýma očima. Zažehnete jiskru, kterou každodenní nuda dusí.
-                </p>
-              </article>
-            </div>
+          <!-- Trust bar mimo hlavní obdélník -->
+          <div class="hero-trust-bar" id="heroTrustBar">
+            <span>Limitovaná edice 300 kusů</span>
+            <span>Odesíláme do 5 pracovních dnů</span>
+            <span>Diskrétní balení</span>
           </div>
         </div>
-      </section>
 
-<!-- 4 & 5. INSIDE — INTERAKTIVNÍ SHOWCASE -> PŘECHOD DO DETAILU -->
+        <!-- VRSTVA 2: EXPERIENCE -->
+        <div class="experience-layer" id="experienceLayer" aria-hidden="true">
+          <p class="experience-text" id="experienceText">
+            <span class="exp-chunk" data-chunk="0">Staňte se hlavními hrdiny erotického příběhu. Dvě role. Žádné dlouhé přípravy.</span>
+            <span class="exp-chunk" data-chunk="1">Jen hravost a prožitek. Na jeden večer se stanete femme fatale a detektivem.</span>
+            <span class="exp-chunk" data-chunk="2">Naše scénáře vás povedou. Jak daleko?</span>
+            <span class="exp-chunk exp-chunk--accent" data-chunk="3">To už je na vás.</span>
+          </p>
+        </div>
+
+        <!-- VRSTVA 3: IMAGINE (na zvětšeném obdélníku) -->
+        <div class="imagine-layer" id="imagineLayer" aria-hidden="true">
+          <div class="deck-stage imagine-stage">
+            <article class="deck-item imagine-row" data-imagine-item>
+              <h2 class="imagine-row__title">Scény</h2>
+              <p class="imagine-row__text">
+                … které vás nažhaví. Situace z oblíbeného erotického filmu si zažijete sami, bez kamery a publika. Jen vy dva.
+              </p>
+            </article>
+
+            <article class="deck-item imagine-row" data-imagine-item>
+              <h2 class="imagine-row__title">Předehra</h2>
+              <p class="imagine-row__text">
+                … jakou jste nezažili. Provedeme vás dirty talkem, něžnými dotyky i hravým sváděním.
+              </p>
+            </article>
+
+            <article class="deck-item imagine-row" data-imagine-item>
+              <h2 class="imagine-row__title">Vášeň</h2>
+              <p class="imagine-row__text">
+                Uvidíte partnera i sebe novýma očima. Zažehnete jiskru, kterou každodenní nuda dusí.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. INSIDE — INTERAKTIVNÍ SHOWCASE -> PŘECHOD DO DETAILU -->
     <section
-    class="section-inside-stage"
-    id="inside"
-    data-headline="./assets/headline-inside.svg"
-    data-headline-alt="INSIDE"
+      class="section-inside-stage"
+      id="inside"
+      data-headline="./assets/headline-inside.svg"
+      data-headline-alt="INSIDE"
     >
-    <div class="inside-stage__sticky">
+      <div class="inside-stage__sticky">
         <!-- Vrstva A: Showcase s 4 stavy (při přechodu odjede doleva) -->
         <div class="inside-showcase__wrap" id="insideShowcaseWrap">
-        <div class="inside-showcase__stage" id="insideShowcaseStage">
+          <div class="inside-showcase__stage" id="insideShowcaseStage">
             <img src="./assets/inside-1.png" alt="Scénář pro ni a pro něj" class="inside-showcase__img is-active" data-inside-img="0" />
             <img src="./assets/inside-2.png" alt="Průvodní dopis s kurátorovaným playlistem" class="inside-showcase__img" data-inside-img="1" />
             <img src="./assets/inside-3.png" alt="Vstupenky a tetování" class="inside-showcase__img" data-inside-img="2" />
             <img src="./assets/inside-4.png" alt="Drobné rekvizity" class="inside-showcase__img" data-inside-img="3" />
-        </div>
+          </div>
 
-        <nav class="inside-showcase__tabs" id="insideTabs" aria-label="Obsah krabice">
+          <nav class="inside-showcase__tabs" id="insideTabs" aria-label="Obsah krabice">
             <button type="button" class="inside-tab is-active" data-inside-tab="0">Scénář pro ni a pro něj</button>
             <button type="button" class="inside-tab" data-inside-tab="1">Průvodní dopis s kurátorovaným playlistem</button>
             <button type="button" class="inside-tab" data-inside-tab="2">Vstupenky a tetování</button>
             <button type="button" class="inside-tab" data-inside-tab="3">Drobné rekvizity</button>
-        </nav>
+          </nav>
         </div>
 
-        <!-- Vrstva B: Solo krabice vlevo (spawne se nad odjíždějící box-outside) + 3 odstavce vpravo -->
+        <!-- Vrstva B: Solo krabice vlevo (spawne se nad odjíždějící box-outside) + 3 odstavce + cenovka vpravo -->
         <div class="inside-detail__wrap" id="insideDetailWrap" aria-hidden="true">
-        <div class="split-deck-grid">
+          <div class="split-deck-grid">
             <div class="split-deck__left">
-            <img
+              <img
                 src="./assets/box-closed.png"
                 alt="Zavřená krabice AdLibidum"
                 class="inside-detail__box"
                 id="insideClosedBox"
-            />
+              />
             </div>
 
             <div class="split-deck__right deck-stage">
-                <p class="deck-item split-paragraph" data-inside-paragraph>
+              <p class="deck-item split-paragraph" data-inside-paragraph>
                 V krabici najdete sadu herních rekvizit a dva scénáře. Na ni čeká scénář s rolí femme fatale. Na něj s rolí detektiva.
-                </p>
-                <p class="deck-item split-paragraph" data-inside-paragraph>
+              </p>
+              <p class="deck-item split-paragraph" data-inside-paragraph>
                 Scénáře podrobně provází <strong>šesti scénami</strong> — popisují jejich začátek, doporučený průběh a konec, dávají hráčům tipy a pomáhají stupňovat milostné napětí. Dvojice se <strong>nemusí učit žádné repliky</strong>, improvizuje s pomocí připravených textů na základě herních výzev. Instrukce vedou k rafinovanému intimnímu kontaktu, v podstatě jde o <strong>pár hodin intenzivní předehry</strong>.
-                </p>
-                <p class="deck-item split-paragraph" data-inside-paragraph>
+              </p>
+              <p class="deck-item split-paragraph" data-inside-paragraph>
                 Součástí hry jsou pomůcky pro smyslové hraní si a atmosférický soundtrack. Kromě krabice je k hraní potřeba jen <strong>chuť a vyhrazený čas</strong>. Hrát můžete klidně doma v obýváku. Nakolik se vyřádíte s kostýmy, makeupem a scénou, je jen a jen na vás. Stejně jako vystupňování závěru hry do něčeho více.
-                </p>
+              </p>
 
-                <div class="deck-item inside-offer" data-inside-paragraph>
+              <div class="deck-item inside-offer" data-inside-paragraph>
                 <div class="inside-offer__pricing">
-                    <div class="inside-offer__price">1 290 Kč</div>
-                    <div class="inside-offer__shipping">+ doprava</div>
+                  <div class="inside-offer__eyebrow" id="priceAnchorWrap" aria-live="polite">
+                    <span class="price-anchor is-active">Míň než jedna romantická večeře</span>
+                    <span class="price-anchor">Levnější než noc v hotelu</span>
+                    <span class="price-anchor">Za cenu dvou lístků do divadla</span>
+                    <span class="price-anchor">Míň než večer v koktejlovém baru</span>
+                    <span class="price-anchor">Dárek, který si užijete oba</span>
+                  </div>
+                  <div class="inside-offer__price">1 290 Kč</div>
+                  <div class="inside-offer__shipping">+ doprava</div>
                 </div>
 
                 <button type="button" class="btn-primary inside-offer__cta" data-open-order>
-                    Objednat
+                  Objednat
                 </button>
 
                 <p class="inside-offer__note">
-                    Pokud ještě pořád váháte, jestli je Adlibidum<br />
-                    pro vás, mrkněte na <a href="#faq">ukázku</a>!
+                  Pokud ještě pořád váháte, jestli je Adlibidum<br />
+                  pro vás, mrkněte na <a href="/adlibidum-ukazka.pdf" target="_blank" rel="noopener noreferrer">ukázku</a>!
                 </p>
 
                 <p class="inside-offer__contents">
-                    <strong>Krabice obsahuje:</strong> dva scénáře, průvodní dopis, kurátorovaný playlist, vstupenky, dočasné tetování s tužkou na kůži, sametová maska na obličej
+                  <strong>Krabice obsahuje:</strong> dva scénáře, průvodní dopis, kurátorovaný playlist, vstupenky, dočasné tetování s tužkou na kůži, sametová maska na obličej
                 </p>
-                </div>
+              </div>
             </div>
+          </div>
         </div>
-        </div>
-    </div>
+      </div>
     </section>
 
     <!-- 6. REVIEWS (push-out deck po řádcích: 2 / 3 / 2) -->
@@ -303,7 +340,7 @@
       </div>
     </section>
 
-    <!-- 7. ABOUT — SPLIT (50 % sticky credits / 50 % push-out deck) -->
+    <!-- 7. ABOUT — SPLIT (50 % sticky credits / 50 % push-out deck, vyjíždí nad Reviews) -->
     <section
       class="section-deck section-split-deck section-about"
       id="about"
@@ -504,7 +541,12 @@
 
       <div class="footer-bottom">
         <span>© AdLibidum</span>
-        <a href="#heroExperience" class="footer-top-link">Zpět nahoru ↑</a>
+        <a href="#openingStage" class="footer-top-link">Zpět nahoru ↑</a>
+      </div>
+
+      <div class="footer-legal">
+        <span>IČO: 02726891</span>
+        <span>Sídlo: Polanka 627, Bílovice nad Svitavou, 664 01</span>
       </div>
     </div>
   </footer>
