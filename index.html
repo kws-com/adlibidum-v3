@@ -141,6 +141,15 @@
   </script>
 </head>
 <body>
+  <!-- SVG filtr pro směrový motion blur u James Bond kolečka -->
+  <svg class="svg-filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="bondMotionBlur" x="-120%" y="-120%" width="340%" height="340%">
+        <feGaussianBlur id="bondBlurNode" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+
   <!-- STICKY HEADER -->
   <header class="site-header" id="siteHeader" aria-hidden="true">
     <button
@@ -150,8 +159,8 @@
       aria-label="Přehrát ASMR"
       aria-pressed="false"
     >
-      <img src="./assets/play.svg" alt="" aria-hidden="true" class="asmr-icon asmr-icon--play" />
-      <img src="./assets/pause.svg" alt="" aria-hidden="true" class="asmr-icon asmr-icon--pause" />
+      <span class="asmr-icon asmr-icon--play" style="--icon-url: url('./assets/play.svg');" aria-hidden="true"></span>
+      <span class="asmr-icon asmr-icon--pause" style="--icon-url: url('./assets/pause.svg');" aria-hidden="true"></span>
       <span class="header-btn__label">ASMR</span>
     </button>
 
@@ -298,7 +307,7 @@
       </div>
     </section>
 
-    <!-- 4 & 5. INSIDE — JAMES BOND CIRCLE INTRO -> DARK BLUE SHOWCASE -> DETAIL -> CIRCLE OUTRO -->
+    <!-- 4 & 5. INSIDE — JAMES BOND CIRCLE INTRO (1 ZUB = 1 SKOK) -> DARK BLUE SHOWCASE -> DETAIL -> CIRCLE OUTRO -->
     <section
       class="section-inside-stage"
       id="inside"
@@ -306,10 +315,15 @@
       data-headline-alt="INSIDE"
     >
       <div class="inside-stage__sticky">
-        <!-- Bond-style tmavě modrý kruh (pozadí sekce INSIDE) -->
-        <div class="inside-circle-bg" id="insideCircleBg" aria-hidden="true"></div>
+        <!-- Bond-style tmavě modrý kruh (interaktivní na hover/klik před rozbalením) -->
+        <button
+          type="button"
+          class="inside-circle-bg"
+          id="insideCircleBg"
+          aria-label="Zobrazit obsah krabice"
+        ></button>
 
-        <!-- Vrstva A: Showcase s 4 stavy (čistý střih bez bounce) -->
+        <!-- Vrstva A: Showcase s 4 stavy (čistý střih bez bounce, klik i hover) -->
         <div class="inside-showcase__wrap" id="insideShowcaseWrap">
           <div class="inside-showcase__stage" id="insideShowcaseStage">
             <img src="./assets/inside-1.png" alt="Scénář pro ni a pro něj" class="inside-showcase__img is-active" data-inside-img="0" loading="lazy" decoding="async" />
@@ -383,13 +397,11 @@
       </div>
     </section>
 
-    <!-- 6. REVIEWS (plynulý scroll vzhůru, mizí do ztracena před menubarem) -->
+    <!-- 6. REVIEWS (včetně posledního řádku vyjedou až na vrch do ztracena) -->
     <section
       class="section-deck section-reviews"
       id="reviews"
       data-editorial-deck
-      data-deck-step="125"
-      data-deck-spread="52"
       data-headline="./assets/headline-reviews.svg"
       data-headline-alt="REVIEWS"
     >
@@ -474,19 +486,18 @@
       </div>
     </section>
 
-    <!-- 7. ABOUT — SPLIT (50 % sticky credits / 50 % push-out deck, vyjíždí nad Reviews) -->
+    <!-- 7. ABOUT — CREDITS PŘIJEDOU ZESPODA JAKO VE FILMU, ZASTAVÍ SE A VEDLE NAJÍŽDÍ TEXTY -->
     <section
       class="section-deck section-split-deck section-about"
       id="about"
       data-editorial-deck
-      data-deck-step="115"
       data-headline="./assets/headline-about.svg"
       data-headline-alt="ABOUT"
     >
       <div class="deck-sticky">
         <div class="split-deck-grid">
           <div class="split-deck__left">
-            <div class="about-credits">
+            <div class="about-credits" id="aboutCredits">
               <p class="about-credits__intro">AdLibidum vytvořili tito živí lidé:</p>
               <dl class="credits-list">
                 <div class="credits-list__row"><dt>Scénář</dt><dd>Petr Kuběnský</dd></div>
@@ -626,64 +637,70 @@
     </section>
   </main>
 
-  <!-- 9. FOOTER -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-newsletter">
-        <div class="footer-newsletter__copy">
-          <h2>Zůstaňte v obraze</h2>
-          <p>Dáme vám vědět, až chystáme další edici nebo speciální večer.</p>
+  <!-- 9. CELOSTRÁNKOVÝ TMAVÝ FOOTER S KRUHOVOU ANIMACÍ ZE STŘEDU -->
+  <section class="footer-stage" id="footerStage">
+    <div class="footer-stage__sticky">
+      <div class="footer-circle-bg" id="footerCircleBg" aria-hidden="true"></div>
+
+      <footer class="site-footer" id="siteFooter">
+        <div class="footer-inner">
+          <div class="footer-newsletter">
+            <div class="footer-newsletter__copy">
+              <h2>Zůstaňte v obraze</h2>
+              <p>Dáme vám vědět, až chystáme další edici nebo speciální večer.</p>
+            </div>
+            <form class="newsletter-form" id="newsletterForm" novalidate>
+              <input type="email" id="newsletterEmail" placeholder="váš e-mail…" required aria-label="Váš e-mail" />
+              <button type="submit" class="btn-primary footer-subscribe-btn">Odebírat</button>
+            </form>
+            <p class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></p>
+          </div>
+
+          <hr class="footer-divider" />
+
+          <div class="footer-grid">
+            <div class="footer-col">
+              <h3>Dokumenty</h3>
+              <ul>
+                <li><a href="/adlibidum-vop.pdf" target="_blank" rel="noopener noreferrer">Obchodní podmínky</a></li>
+                <li><a href="/adlibidum-zoou.pdf" target="_blank" rel="noopener noreferrer">Ochrana osobních údajů</a></li>
+                <li><button type="button" class="footer-link-btn" id="cookieSettingsBtn">Nastavení cookies</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h3>Návody k použití</h3>
+              <ul>
+                <li><a href="/adlibidum-navod-maska.pdf" target="_blank" rel="noopener noreferrer">Maska (PDF)</a></li>
+                <li><a href="/adlibidum-navod-tetovani.pdf" target="_blank" rel="noopener noreferrer">Tetování (PDF)</a></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h3>Kontakt</h3>
+              <ul>
+                <li>
+                  <a href="tel:+420603399909">+420 603 399 909</a>
+                  <span class="footer-muted">(9–17h)</span>
+                </li>
+                <li><a href="mailto:info@adlibidum.cz">info@adlibidum.cz</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span>© AdLibidum</span>
+            <a href="#openingStage" class="footer-top-link">Zpět nahoru ↑</a>
+          </div>
+
+          <div class="footer-legal">
+            <span>IČO: 02726891</span>
+            <span>Sídlo: Polanka 627, Bílovice nad Svitavou, 664 01</span>
+          </div>
         </div>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <input type="email" id="newsletterEmail" placeholder="váš e-mail…" required aria-label="Váš e-mail" />
-          <button type="submit" class="btn-primary">Odebírat</button>
-        </form>
-        <p class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></p>
-      </div>
-
-      <hr class="footer-divider" />
-
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h3>Dokumenty</h3>
-          <ul>
-            <li><a href="/adlibidum-vop.pdf" target="_blank" rel="noopener noreferrer">Obchodní podmínky</a></li>
-            <li><a href="/adlibidum-zoou.pdf" target="_blank" rel="noopener noreferrer">Ochrana osobních údajů</a></li>
-            <li><button type="button" class="footer-link-btn" id="cookieSettingsBtn">Nastavení cookies</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h3>Návody k použití</h3>
-          <ul>
-            <li><a href="/adlibidum-navod-maska.pdf" target="_blank" rel="noopener noreferrer">Maska (PDF)</a></li>
-            <li><a href="/adlibidum-navod-tetovani.pdf" target="_blank" rel="noopener noreferrer">Tetování (PDF)</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h3>Kontakt</h3>
-          <ul>
-            <li>
-              <a href="tel:+420603399909">+420 603 399 909</a>
-              <span class="footer-muted">(9–17h)</span>
-            </li>
-            <li><a href="mailto:info@adlibidum.cz">info@adlibidum.cz</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>© AdLibidum</span>
-        <a href="#openingStage" class="footer-top-link">Zpět nahoru ↑</a>
-      </div>
-
-      <div class="footer-legal">
-        <span>IČO: 02726891</span>
-        <span>Sídlo: Polanka 627, Bílovice nad Svitavou, 664 01</span>
-      </div>
+      </footer>
     </div>
-  </footer>
+  </section>
 
   <!-- OBJEDNÁVKOVÝ MODAL (připravený k nahrazení V2 checkoutem) -->
   <div class="modal-backdrop" id="orderModal" hidden aria-hidden="true">
