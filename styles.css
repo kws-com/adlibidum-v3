@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ADLIBIDUM v3 — Boutique Editorial Tokens
+   ADLIBIDUM v3 — Boutique Editorial Tokens & Accessibility
    ========================================================================== */
 :root {
   --fg: #07042a;
@@ -12,6 +12,7 @@
 
   --font-serif: 'Libre Caslon Text', Georgia, serif;
   --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-credits: 'Roboto Condensed', sans-serif;
 
   /* Odvážnější editoriální škála */
@@ -57,7 +58,48 @@ body {
   background: var(--bg);
 }
 
-/* Star Wars Clock Wipe overlay (po směru hodinových ručiček) */
+/* Sémantické nadpisy pro čtečky obrazovky a vyhledávače */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link pro klávesnici */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(7, 4, 42, 0.25);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Jednotný viditelný focus pro ovládání klávesnicí */
+:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 3px;
+}
+
+/* Star Wars Clock Wipe overlay */
 .clock-wipe-overlay {
   position: fixed;
   inset: 0;
@@ -101,6 +143,7 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.85rem 2.3rem;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.2s var(--ease-apple), background-color 0.2s ease, color 0.2s ease;
 }
@@ -127,6 +170,7 @@ textarea {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.85rem 2.3rem;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 0.2s var(--ease-apple), background-color 0.2s ease;
 }
@@ -141,9 +185,6 @@ textarea {
 
 /* ==========================================================================
    STICKY HEADER
-   Světlý režim: aktivní růžová, pasivní tmavě-modrá (na hover 100 %), hover růžová
-   Tmavý režim: aktivní růžová, pasivní bílá (na hover 100 %), hover růžová
-   ASMR následuje OBJEDNAT (v tmavé části bílý outline + bílý text + bílá ikona)
    ========================================================================== */
 .site-header {
   position: fixed;
@@ -169,7 +210,8 @@ textarea {
   transition: opacity 0.35s var(--ease-apple), transform 0.35s var(--ease-apple), background 0.3s ease;
 }
 
-.site-header.is-visible {
+.site-header.is-visible,
+.site-header:focus-within {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0);
@@ -237,7 +279,6 @@ textarea {
   display: block !important;
 }
 
-/* Tmavá část: OBJEDNAT i ASMR bílé */
 .site-header.is-dark .header-btn--order {
   background: var(--bg);
   color: var(--fg);
@@ -274,6 +315,7 @@ textarea {
   border: 0;
   padding: 4px 0;
   background: transparent;
+  text-decoration: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -287,7 +329,6 @@ textarea {
   pointer-events: auto;
 }
 
-/* Po najetí myši na menu se ukážou všechny položky (včetně šipky nahoru) se 100 % opacity */
 .site-header:hover .header-nav__item,
 .header-nav:focus-within .header-nav__item {
   opacity: 1;
@@ -450,11 +491,13 @@ textarea {
 }
 
 .hero-badges {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 20px 48px;
-  padding-top: 8px;
 }
 
 .hero-badge {
@@ -503,7 +546,9 @@ textarea {
 }
 
 .hero-trust-bar {
-  padding-top: 64px;
+  list-style: none;
+  margin: 0;
+  padding: 64px 0 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -570,7 +615,7 @@ textarea {
   will-change: opacity;
 }
 
-/* Imagine vrstva — dynamicky ořezávaná přes clip-path podle bílého obdélníku */
+/* Imagine vrstva */
 .imagine-layer {
   position: absolute;
   inset: 0;
@@ -675,7 +720,6 @@ textarea {
   background: transparent;
 }
 
-/* Střední tmavě modrý kruh (lineární průjezd, plynulý auto-dojezd) */
 .inside-circle-bg {
   position: absolute;
   left: 50%;
@@ -835,6 +879,7 @@ textarea {
 }
 
 .inside-offer__price {
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(4.5rem, 6.67vw, 128px);
   line-height: 0.92;
@@ -844,11 +889,11 @@ textarea {
 }
 
 .inside-offer__shipping {
+  margin: 4px 0 0;
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.2;
   color: var(--bg);
-  margin-top: 4px;
 }
 
 .inside-offer__cta {
@@ -924,7 +969,7 @@ textarea {
 }
 
 /* ==========================================================================
-   6. REVIEWS (objevují se nad spodkem stránky při opacity kruhu < 30 %)
+   6. REVIEWS (figure + blockquote + figcaption)
    ========================================================================== */
 .section-reviews {
   position: relative;
@@ -956,6 +1001,7 @@ textarea {
 }
 
 .review-card {
+  margin: 0;
   background: var(--bg);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -975,26 +1021,58 @@ textarea {
   letter-spacing: -0.015em;
 }
 
-.review-card__author {
+.review-card__quote p {
+  margin: 0;
+}
+
+.review-card__reviewer {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   font-family: var(--font-display);
 }
 
-.review-card__author strong {
+.review-card__reviewer strong {
   font-weight: 400;
   font-size: clamp(1.45rem, 1.8vw, 1.95rem);
 }
 
-.review-card__author span {
+.review-card__reviewer span {
   font-style: italic;
   font-size: clamp(1.1rem, 1.3vw, 1.4rem);
   color: var(--muted);
 }
 
+.reviews-verification {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(820px, calc(100% - 40px));
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(7, 4, 42, 0.5);
+  z-index: 5;
+  will-change: opacity;
+}
+
+.reviews-verification__link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 4px;
+  transition: color 0.2s ease;
+}
+
+.reviews-verification__link:hover {
+  color: var(--ac);
+}
+
 /* ==========================================================================
-   7. ABOUT — TĚSNÉ NAPOJENÍ PO REVIEWS (-96svh), CREDITS -> TEXTY ZESPODA
+   7. ABOUT — TĚSNÉ NAPOJENÍ PO REVIEWS (-96svh)
    ========================================================================== */
 .section-about {
   position: relative;
@@ -1082,12 +1160,234 @@ textarea {
 }
 
 /* ==========================================================================
-   8. F.A.Q.
+   7.5 MLUVÍ O NÁS — 3×3 GRID (PODCASTY + ČLÁNKY / ROZHOVORY)
+   ========================================================================== */
+.section-media {
+  position: relative;
+  z-index: 24;
+  background: var(--bg);
+  padding: clamp(96px, 13vh, 160px) clamp(20px, 5vw, 80px) clamp(40px, 6vh, 72px);
+}
+
+.media-inner {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 5vh, 52px);
+}
+
+.media-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.media-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.media-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+  line-height: 1.05;
+  color: var(--fg);
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 26px);
+}
+
+.media-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.35s var(--ease-apple), box-shadow 0.35s var(--ease-apple);
+}
+
+.media-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 52px rgba(7, 4, 42, 0.14);
+}
+
+.media-card--podcast {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.media-card__cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 2.2vw, 28px);
+  transition: transform 0.55s var(--ease-apple), filter 0.35s ease;
+}
+
+.media-cover--1 {
+  background: radial-gradient(circle at 20% 20%, #f6004e 0%, #2a0845 55%, #07042a 100%);
+}
+.media-cover--2 {
+  background: linear-gradient(135deg, #07042a 0%, #1d1556 50%, #7d0a3b 100%);
+}
+.media-cover--3 {
+  background: radial-gradient(circle at 80% 80%, #f6004e 0%, #160c3d 60%, #07042a 100%);
+}
+.media-cover--4 {
+  background: linear-gradient(160deg, #120c3b 0%, #3d124a 55%, #07042a 100%);
+}
+.media-cover--5 {
+  background: radial-gradient(circle at 50% 15%, #b8003d 0%, #140b38 62%, #07042a 100%);
+}
+
+.media-cover__badge {
+  align-self: flex-start;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.media-cover__mark {
+  align-self: flex-end;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.media-card__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: clamp(22px, 2.5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  background: rgba(7, 4, 42, 0.86);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-apple);
+}
+
+.media-card--podcast:hover .media-card__cover,
+.media-card--podcast:focus-visible .media-card__cover {
+  transform: scale(1.06);
+}
+
+.media-card--podcast:hover .media-card__overlay,
+.media-card--podcast:focus-visible .media-card__overlay {
+  opacity: 1;
+}
+
+.media-card__eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.media-card--podcast .media-card__eyebrow {
+  color: var(--ac);
+}
+
+.media-card__podcast-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  line-height: 1.28;
+  color: var(--bg);
+}
+
+.media-card--article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: clamp(22px, 2.5vw, 32px);
+  color: var(--fg);
+}
+
+.media-card--article:hover {
+  border-color: var(--fg);
+  background: var(--bg);
+}
+
+.media-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.media-card__article-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.85vw, 1.78rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.media-card__cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--ac);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s var(--ease-apple), transform 0.25s var(--ease-apple), background-color 0.2s ease;
+}
+
+.media-card--article:hover .media-card__cta,
+.media-card--article:focus-visible .media-card__cta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.media-card__cta:hover {
+  background: var(--fg);
+}
+
+/* ==========================================================================
+   8. F.A.Q. (nativní <details>/<summary> s <h3> pro čtečky a Reader View)
    ========================================================================== */
 .section-faq {
   position: relative;
   z-index: 25;
-  padding: clamp(110px, 15vh, 190px) clamp(20px, 5vw, 80px) clamp(140px, 20vh, 220px);
+  padding: clamp(90px, 12vh, 150px) clamp(20px, 5vw, 80px) clamp(140px, 20vh, 220px);
   background: var(--bg);
 }
 
@@ -1101,9 +1401,8 @@ textarea {
 }
 
 .faq-item__trigger {
+  list-style: none;
   width: 100%;
-  border: 0;
-  background: transparent;
   padding: clamp(24px, 3.2vh, 36px) 0;
   display: flex;
   align-items: flex-start;
@@ -1113,8 +1412,14 @@ textarea {
   cursor: pointer;
 }
 
+.faq-item__trigger::-webkit-details-marker {
+  display: none;
+}
+
 .faq-item__question {
+  margin: 0;
   font-family: var(--font-serif);
+  font-weight: 400;
   font-size: var(--fs-faq-q);
   line-height: 1.25;
   transition: color 0.2s ease;
@@ -1132,23 +1437,24 @@ textarea {
   transition: transform 0.3s var(--ease-apple);
 }
 
-.faq-item.is-open .faq-item__icon {
+.faq-item[open] .faq-item__icon {
   transform: rotate(45deg);
 }
 
-.faq-item__panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.35s var(--ease-apple);
-}
-
-.faq-item.is-open .faq-item__panel {
-  grid-template-rows: 1fr;
-}
-
 .faq-item__answer {
-  overflow: hidden;
   padding-left: clamp(0px, 18%, 160px);
+  animation: faqReveal 0.28s var(--ease-apple);
+}
+
+@keyframes faqReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .faq-item__answer p {
@@ -1162,10 +1468,7 @@ textarea {
 }
 
 /* ==========================================================================
-   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX + AUTO-DOJEZD NA FULLSCREEN
-   Scroll 1: fade-in boxu (s bílým logem a 100 % bílým rámečkem)
-   Scroll 2: jakmile zoom překročí mez (logo/zoom > 20 %), automaticky dojede
-             na 100 % fullscreen a v jednom kroku fade-in footeru
+   9. CELOSTRÁNKOVÝ TMAVÝ FOOTER — HERO-STYLE BOX + AUTO-DOJEZD
    ========================================================================== */
 .footer-stage {
   position: relative;
@@ -1203,7 +1506,6 @@ textarea {
   will-change: transform, opacity, border-radius;
 }
 
-/* Dekorativní okraje uvnitř (100 % opacity, bílé) */
 .footer-morph-box__frame {
   position: absolute;
   inset: 14px;
@@ -1269,7 +1571,7 @@ textarea {
   gap: 1.75rem 3.5rem;
 }
 
-.footer-newsletter__copy h2 {
+.footer-newsletter__copy h3 {
   margin: 0 0 0.45rem;
   font-family: var(--font-display);
   font-weight: 400;
@@ -1418,6 +1720,94 @@ textarea {
   font-size: 16px;
   color: var(--muted);
   text-align: center;
+}
+
+/* ==========================================================================
+   JEDNODUCHÝ COOKIE BANNER
+   ========================================================================== */
+.cookie-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cookie-banner[hidden] {
+  display: none;
+}
+
+.cookie-banner__inner {
+  width: min(980px, 100%);
+  pointer-events: auto;
+  background: rgba(7, 4, 42, 0.96);
+  color: var(--bg);
+  border: 1px solid rgba(149, 146, 174, 0.35);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(7, 4, 42, 0.32);
+  backdrop-filter: blur(12px);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.cookie-banner__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.cookie-banner__text a {
+  color: var(--bg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 4px;
+}
+
+.cookie-banner__text a:hover {
+  color: var(--ac);
+}
+
+.cookie-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cookie-btn {
+  padding: 0.65rem 1.35rem;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cookie-btn--ghost {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: var(--bg);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.cookie-btn--ghost:hover {
+  border-color: var(--bg);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cookie-btn--accept:hover {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 /* Modal */
@@ -1727,6 +2117,95 @@ textarea {
 }
 
 /* ==========================================================================
+   PŘÍSTUPNOST: PREFERS-REDUCED-MOTION (klidný čitelný tok bez scroll-animací)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .section-opening-stage,
+  .section-inside-stage,
+  .section-deck,
+  .footer-stage {
+    height: auto !important;
+    margin-top: 0 !important;
+  }
+
+  .opening-stage__sticky,
+  .inside-stage__sticky,
+  .deck-sticky,
+  .footer-stage__sticky {
+    position: relative !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 56px;
+    padding-top: 96px;
+    padding-bottom: 64px;
+  }
+
+  .morph-box {
+    height: auto;
+  }
+
+  .hero-layer,
+  .experience-layer,
+  .imagine-layer,
+  .inside-showcase__wrap,
+  .inside-detail__wrap,
+  .deck-item,
+  .reviews-verification {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    pointer-events: auto !important;
+  }
+
+  .exp-chunk,
+  .exp-word,
+  .exp-dot,
+  .about-credits,
+  .inside-showcase__stage,
+  .inside-showcase__tabs,
+  .site-footer {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+
+  .deck-stage {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .section-inside-stage,
+  .inside-stage__sticky,
+  .footer-stage,
+  .footer-stage__sticky {
+    background: var(--fg) !important;
+  }
+
+  .inside-circle-bg,
+  .footer-morph-box {
+    display: none !important;
+  }
+
+  .site-header {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
    RESPONZIVITA & POJISTKA HERO KARTY NA MALÝCH DISPLEJÍCH
    ========================================================================== */
 @media (max-width: 1100px) {
@@ -1783,6 +2262,8 @@ textarea {
     position: relative;
     height: auto;
     overflow: visible;
+    flex-direction: column;
+    gap: 24px;
   }
 
   .section-reviews .deck-stage {
@@ -1799,7 +2280,18 @@ textarea {
     opacity: 1 !important;
   }
 
-  /* Na mobilu tmavý footer přirozeně bez sticky ořezu */
+  .reviews-verification {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    opacity: 1 !important;
+  }
+
+  .media-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .footer-stage {
     height: auto;
     background: var(--fg);
@@ -1831,6 +2323,11 @@ textarea {
   .checkout__summary {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+
+  .cookie-banner__inner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -1908,6 +2405,15 @@ textarea {
 }
 
 @media (max-width: 600px) {
+  .media-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .media-card__cta {
+    opacity: 1;
+    transform: none;
+  }
+
   .field-row,
   .field-row--city {
     grid-template-columns: 1fr;
